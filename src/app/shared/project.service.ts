@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import {HttpClient, HttpErrorResponse, HttpHeaders} from '@angular/common/http';
 
+import {httpErrorMessage} from './http-error-message';
 import {NewProject, Project} from './project.model';
 
 const url = 'http://localhost/projects';
@@ -54,6 +55,6 @@ export class ProjectService {
   }
 
   private handleError(err: HttpErrorResponse): void {
-    this.errorState.set(err.message);
+    this.errorState.set(httpErrorMessage(err));
   }
 }

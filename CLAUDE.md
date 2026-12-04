@@ -42,7 +42,8 @@ npm run lint               # ng lint: TS and HTML templates
 
 ## Conventions
 
-- UI labels are mostly German (e.g. "Aufgabenstellung", "Tätigkeiten"); code identifiers are English.
+- UI labels are mostly German (e.g. "Aufgabenstellung", "Tätigkeiten"), though buttons are still English; code identifiers are English.
+- Error messages shown to the user are German. Failed requests go through `httpErrorMessage()` in `src/app/shared/http-error-message.ts`.
 - Styling uses Bootstrap 5 classes.
 - The available customers are hardcoded in `ProjectService`, not served by the API.
 - `project-list.component.spec.ts` also covers the embedded edit form.

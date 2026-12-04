@@ -67,14 +67,14 @@ describe('AuthService', () => {
     service.signIn(email, 'wrong');
     answerLookup({...storedUser});
 
-    expectRejected('Wrong password!');
+    expectRejected('Das Passwort ist falsch.');
   });
 
   it('should reject an unknown user', () => {
     service.signIn(email, 'secret');
     answerLookup();
 
-    expectRejected('User not found. Sign up!');
+    expectRejected('Der Benutzer wurde nicht gefunden. Bitte registrieren.');
   });
 
   it('should create a new user on sign up', () => {
@@ -91,7 +91,7 @@ describe('AuthService', () => {
     service.signUp(email, 'secret');
     answerLookup({...storedUser});
 
-    expectRejected('User already exists. Sign in!');
+    expectRejected('Der Benutzer existiert bereits. Bitte anmelden.');
   });
 
   it.each([
@@ -101,7 +101,7 @@ describe('AuthService', () => {
     action();
     http.expectOne((request) => request.method === 'GET').flush(null, {status: 500, statusText: 'Server Error'});
 
-    expectRejected('500');
+    expectRejected('Die Anfrage ist fehlgeschlagen (Status 500).');
   });
 
   it('should report a server error when the user cannot be created', () => {
@@ -109,7 +109,7 @@ describe('AuthService', () => {
     answerLookup();
     http.expectOne({method: 'POST', url}).flush(null, {status: 500, statusText: 'Server Error'});
 
-    expectRejected('500');
+    expectRejected('Die Anfrage ist fehlgeschlagen (Status 500).');
   });
 
   it('should no longer be authorized after logout', () => {

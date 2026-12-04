@@ -3,6 +3,7 @@ import {HttpClient, HttpErrorResponse, HttpHeaders} from '@angular/common/http';
 import {Router} from '@angular/router';
 import {Observable} from 'rxjs';
 
+import {httpErrorMessage} from '../shared/http-error-message';
 import {User} from './user.model';
 
 const url = 'http://localhost/users';
@@ -44,7 +45,7 @@ export class AuthService {
     this.getUser(email).subscribe({
       next: (response: User[]) => {
         if (response.length > 0) {
-          this.errorState.set('User already exists. Sign in!');
+          this.errorState.set('Der Benutzer existiert bereits. Bitte anmelden.');
         } else {
           const encodedPassword = window.btoa(password); // Fake encryption
           this.httpClient.post<User>(url, {id: null, email: email, password: encodedPassword}, this.httpOptions).subscribe({
@@ -63,12 +64,12 @@ export class AuthService {
         const user = response.at(-1);
         if (user) {
           if (!this.checkPassword(user.password, password)) {
-            this.errorState.set('Wrong password!');
+            this.errorState.set('Das Passwort ist falsch.');
             return;
           }
           this.startSession(user);
         } else {
-          this.errorState.set('User not found. Sign up!');
+          this.errorState.set('Der Benutzer wurde nicht gefunden. Bitte registrieren.');
         }
       },
       error: (err) => this.handleError(err)
@@ -96,7 +97,7 @@ export class AuthService {
   }
 
   private handleError(err: HttpErrorResponse): void {
-    this.errorState.set(err.message);
+    this.errorState.set(httpErrorMessage(err));
   }
 
   private checkPassword(password: string, input: string) {

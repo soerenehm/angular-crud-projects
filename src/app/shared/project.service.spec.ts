@@ -103,7 +103,7 @@ describe('ProjectService', () => {
     action();
     http.expectOne((request) => request.method === method).flush(null, {status: 500, statusText: 'Server Error'});
 
-    expect(service.errorMessage()).toContain('500');
+    expect(service.errorMessage()).toBe('Die Anfrage ist fehlgeschlagen (Status 500).');
     expect(service.projects()).toEqual([project(1)]);
 
     service.clearError();

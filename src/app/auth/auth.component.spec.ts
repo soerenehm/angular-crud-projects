@@ -86,7 +86,7 @@ describe('AuthComponent', () => {
     await submit('Sign in', 'wrong');
     await answerLookup(user);
 
-    expect(page.querySelector('.alert-danger')!.textContent).toContain('Wrong password!');
+    expect(page.querySelector('.alert-danger')!.textContent).toContain('Das Passwort ist falsch.');
     expect(navigateByUrl).not.toHaveBeenCalled();
 
     button('Close').click();
