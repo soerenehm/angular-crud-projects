@@ -11,10 +11,7 @@
   "spec_files": ["**/*[sS]pec.ts"],
   "compileOnSave": false,
   "compilerOptions": {
-    "baseUrl": "./",
-    "paths": {
-      "zone.js/node": ["node_modules/zone.js/dist/zone-node.js"]
-    },
+    "strict": false,
     "importHelpers": true,
     "outDir": "./dist/out-tsc",
     "esModuleInterop": true,

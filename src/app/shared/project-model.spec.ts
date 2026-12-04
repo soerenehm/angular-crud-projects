@@ -5,10 +5,9 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { TestBed } from '@angular/core/testing';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 
-import {Projects} from '@angular/cli/lib/config/workspace-schema';
 import {Project} from './project.model';
 
-const expectedProjects: Projects[] = [{
+const expectedProjects: Project[] = [{
   id: 1,
   task: 'Fullstack UI und API Entwicklung von Services für die Online Anzeige von Artikeln.',
   operations: 'Fachliche Erweiterungen in Spring Microservices, Testerstellung für Front- und Backend, Planning und Estimation im Scrum Prozess',

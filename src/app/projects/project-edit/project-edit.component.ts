@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Input, OnChanges, OnInit, Output} from '@angular/core';
+import {Component, EventEmitter, Input, OnChanges, OnInit, Output, ChangeDetectionStrategy} from '@angular/core';
 import {FormControl, FormGroup, Validators} from '@angular/forms';
 
 import {ProjectService} from '../../shared/project.service';
@@ -9,6 +9,7 @@ import {Project} from '../../shared/project.model';
     selector: 'app-project-edit',
     templateUrl: './project-edit.component.html',
     styleUrls: ['./project-edit.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class ProjectEditComponent implements OnInit, OnChanges {
