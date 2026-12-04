@@ -77,9 +77,6 @@
             "buildTarget": "angular-crud-projects:build"
           }
         },
-        "test": {
-          "builder": "@angular-builders/jest:run"
-        },
         "lint": {
           "builder": "@angular-eslint/builder:lint",
           "options": {

@@ -14,7 +14,6 @@ npm run build              # production build into dist/
 npm test                   # all Jest tests (coverage is always collected, see jest.config.ts)
 npx jest src/app/auth/auth.component.spec.ts    # single test file
 npx jest -t 'should create'                     # tests by name
-npx ng test                # same tests through the Angular builder
 npm run lint               # ng lint: TS and HTML templates
 ```
 
@@ -29,8 +28,6 @@ npm run lint               # ng lint: TS and HTML templates
 **Zoneless and OnPush.** There is no zone.js. The view only updates when a signal read in the template changes, or after a template event, so anything that changes asynchronously and is shown must be a signal, updated immutably. The component specs catch violations.
 
 **Component specs check the rendered page.** They use the real services with only HTTP mocked, and wait with `whenStable()` instead of calling `detectChanges()`, which would hide missing updates. Answer requests with `respond()` from `src/testing/respond.ts`.
-
-**Jest has two entry points.** `npm test` uses `jest.config.ts` directly. `ng test` merges that file into its own config and initializes the test environment itself, which is why `setup-jest.ts` checks before doing so.
 
 **Backend.** `db.json` defines the json-server resources `projects` and `users`. It is bind-mounted into the container as a single file, and json-server's writes do not reach it: changes live in memory and are lost when the container stops, so `db.json` stays unchanged. Services hardcode `http://localhost/...` (port 80); there are no environment files.
 
