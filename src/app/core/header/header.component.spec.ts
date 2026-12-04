@@ -46,7 +46,7 @@ describe('HeaderComponent', () => {
     await signIn();
 
     const items = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('li'));
-    items.find((item) => item.textContent.trim() === 'Logout').click();
+    items.find((item) => item.textContent.trim() === 'Logout')!.click();
     await fixture.whenStable();
 
     expect(entries()).toEqual(['Home', 'Authentifizierung']);

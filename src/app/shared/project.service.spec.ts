@@ -94,7 +94,7 @@ describe('ProjectService', () => {
 
   it.each([
     ['loading', 'GET', () => service.loadProjects()],
-    ['adding', 'POST', () => service.addProject(project(3))],
+    ['adding', 'POST', () => service.addProject({...project(3), id: null})],
     ['updating', 'PUT', () => service.updateProject(project(1, 'Changed'))],
     ['deleting', 'DELETE', () => service.deleteProject(1)]
   ])('should report an error and keep the projects when %s fails', (_, method, action) => {

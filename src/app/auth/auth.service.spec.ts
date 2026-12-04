@@ -38,7 +38,7 @@ describe('AuthService', () => {
     expect(service.isAuthenticated()).toBe(true);
     expect(service.errorMessage()).toBeNull();
     expect(navigateByUrl).toHaveBeenCalledWith('project-list');
-    expect(JSON.parse(localStorage.getItem('user'))).toEqual({...storedUser, token: expect.stringMatching(/^[0-9a-f-]{36}$/)});
+    expect(JSON.parse(localStorage.getItem('user')!)).toEqual({...storedUser, token: expect.stringMatching(/^[0-9a-f-]{36}$/)});
   }
 
   function expectRejected(message: string) {

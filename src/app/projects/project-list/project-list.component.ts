@@ -16,8 +16,8 @@ export class ProjectListComponent {
 
   projects = this.projectService.projects;
   errorMessage = this.projectService.errorMessage;
-  editMode = signal(EditMode.Undefined);
-  selectedProject = signal<Project>(null);
+  editMode = signal<EditMode>(EditMode.Undefined);
+  selectedProject = signal<Project | null>(null);
 
   constructor() {
     this.projectService.clearError();

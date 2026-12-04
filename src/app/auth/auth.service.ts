@@ -12,8 +12,8 @@ export class AuthService {
   private httpClient = inject(HttpClient);
   private router = inject(Router);
 
-  private userState = signal<User>(AuthService.restoreUser());
-  private errorState = signal<string>(null);
+  private userState = signal<User | null>(AuthService.restoreUser());
+  private errorState = signal<string | null>(null);
 
   readonly isAuthenticated = computed(() => !!this.userState());
   readonly errorMessage = this.errorState.asReadonly();
@@ -27,9 +27,9 @@ export class AuthService {
     localStorage.setItem('user', JSON.stringify(userData));
   }
 
-  private static restoreUser(): User {
+  private static restoreUser(): User | null {
     try {
-      const user = JSON.parse(localStorage.getItem('user'));
+      const user = JSON.parse(localStorage.getItem('user') ?? 'null');
       if (user?.email && user.token) {
         return user;
       }
@@ -60,8 +60,8 @@ export class AuthService {
   signIn(email: string, password: string) {
     this.getUser(email).subscribe({
       next: (response: User[]) => {
-        if (response.length > 0) {
-          const user = response.pop();
+        const user = response.at(-1);
+        if (user) {
           if (!this.checkPassword(user.password, password)) {
             this.errorState.set('Wrong password!');
             return;

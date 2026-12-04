@@ -6,3 +6,6 @@ export interface Project {
   duration: string;
   technics: string;
 }
+
+/** A project that has not been saved yet; the server assigns the id. */
+export type NewProject = Omit<Project, 'id'> & { id: null };

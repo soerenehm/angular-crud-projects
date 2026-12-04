@@ -1,7 +1,6 @@
 import { Component, inject } from '@angular/core';
-import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { NonNullableFormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 
-import {User} from './user.model';
 import {AuthService} from './auth.service';
 
 @Component({
@@ -13,9 +12,9 @@ import {AuthService} from './auth.service';
 export class AuthComponent {
   private authService = inject(AuthService);
 
-  authForm: FormGroup = new FormGroup({
-    'email': new FormControl(null, Validators.required),
-    'password': new FormControl(null, Validators.required)
+  authForm = inject(NonNullableFormBuilder).group({
+    email: ['', Validators.required],
+    password: ['', Validators.required]
   });
   isSignInMode = true;
   errorMessage = this.authService.errorMessage;
@@ -25,11 +24,11 @@ export class AuthComponent {
   }
 
   onSubmit() {
-    const user: User = this.authForm.value;
+    const {email, password} = this.authForm.getRawValue();
     if (this.isSignInMode) {
-      this.authService.signIn(user.email, user.password);
+      this.authService.signIn(email, password);
     } else {
-      this.authService.signUp(user.email, user.password);
+      this.authService.signUp(email, password);
     }
     this.authForm.reset();
   }

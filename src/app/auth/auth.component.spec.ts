@@ -30,11 +30,11 @@ describe('AuthComponent', () => {
   });
 
   function button(text: string) {
-    return Array.from(page.querySelectorAll('button')).find((element) => element.textContent.trim() === text);
+    return Array.from(page.querySelectorAll('button')).find((element) => element.textContent.trim() === text)!;
   }
 
   function enter(id: string, value: string) {
-    const input = page.querySelector<HTMLInputElement>('#' + id);
+    const input = page.querySelector<HTMLInputElement>('#' + id)!;
     input.value = value;
     input.dispatchEvent(new Event('input'));
   }
@@ -86,7 +86,7 @@ describe('AuthComponent', () => {
     await submit('Sign in', 'wrong');
     await answerLookup(user);
 
-    expect(page.querySelector('.alert-danger').textContent).toContain('Wrong password!');
+    expect(page.querySelector('.alert-danger')!.textContent).toContain('Wrong password!');
     expect(navigateByUrl).not.toHaveBeenCalled();
 
     button('Close').click();

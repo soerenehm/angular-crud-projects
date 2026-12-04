@@ -9,7 +9,7 @@ export class AuthInterceptor implements HttpInterceptor {
   }
 
   intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
-    const userData = JSON.parse(localStorage.getItem('user'));
+    const userData = JSON.parse(localStorage.getItem('user') ?? 'null');
     if (userData) {
       const clonedRequest = request.clone({
         headers: request.headers.set('auth', userData.token)

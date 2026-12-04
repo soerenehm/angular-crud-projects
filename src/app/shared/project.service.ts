@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import {HttpClient, HttpErrorResponse, HttpHeaders} from '@angular/common/http';
 
-import {Project} from './project.model';
+import {NewProject, Project} from './project.model';
 
 const url = 'http://localhost/projects';
 
@@ -9,8 +9,8 @@ const url = 'http://localhost/projects';
 export class ProjectService {
   private httpClient = inject(HttpClient);
 
-  private projectsState = signal<Project[]>([]);
-  private errorState = signal<string>(null);
+  private projectsState = signal<readonly Project[]>([]);
+  private errorState = signal<string | null>(null);
 
   readonly customers = ['Online-Versandhandel', 'Partnervermittlung', 'Telekommunikation'];
   readonly projects = this.projectsState.asReadonly();
@@ -42,7 +42,7 @@ export class ProjectService {
     });
   }
 
-  addProject(project: Project): void {
+  addProject(project: NewProject): void {
     this.httpClient.post<Project>(url, project, this.httpOptions).subscribe({
       next: (added) => this.projectsState.update((projects) => [...projects, added]),
       error: (err) => this.handleError(err)

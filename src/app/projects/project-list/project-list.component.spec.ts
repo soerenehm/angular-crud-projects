@@ -29,19 +29,19 @@ describe('ProjectListComponent', () => {
   afterEach(() => http.verify());
 
   function tasks() {
-    return Array.from(page.querySelectorAll('tbody tr')).map((row) => row.querySelector('td').textContent);
+    return Array.from(page.querySelectorAll('tbody tr')).map((row) => row.querySelector('td')!.textContent);
   }
 
   function field(id: string) {
-    return page.querySelector<HTMLInputElement>('#' + id);
+    return page.querySelector<HTMLInputElement>('#' + id)!;
   }
 
   function formVisible() {
-    return !page.querySelector<HTMLElement>('app-project-edit > div').hidden;
+    return !page.querySelector<HTMLElement>('app-project-edit > div')!.hidden;
   }
 
   async function click(text: string, root: Element = page) {
-    Array.from(root.querySelectorAll('button')).find((element) => element.textContent.trim() === text).click();
+    Array.from(root.querySelectorAll('button')).find((element) => element.textContent.trim() === text)!.click();
     await fixture.whenStable();
   }
 
@@ -59,14 +59,14 @@ describe('ProjectListComponent', () => {
 
   it('should show the loaded projects and hide the form', () => {
     expect(tasks()).toEqual(['Task 1', 'Task 2']);
-    expect(page.querySelector('tbody tr').textContent).toContain('Telekommunikation');
+    expect(page.querySelector('tbody tr')!.textContent).toContain('Telekommunikation');
     expect(formVisible()).toBe(false);
   });
 
   it('should add a project', async () => {
     await click('New');
     expect(formVisible()).toBe(true);
-    expect(page.querySelector<HTMLButtonElement>('button[type=submit]').disabled).toBe(true);
+    expect(page.querySelector<HTMLButtonElement>('button[type=submit]')!.disabled).toBe(true);
 
     await enter({task: 'Task 3', operations: 'Operations', customer: 'Telekommunikation', duration: '3 Monate', technis: 'Angular'});
     await click('Add');
@@ -129,7 +129,7 @@ describe('ProjectListComponent', () => {
     await respond(fixture, http.expectOne({method: 'DELETE', url: url + '/1'}), null, {status: 500, statusText: 'Server Error'});
 
     expect(tasks()).toEqual(['Task 1', 'Task 2']);
-    expect(page.querySelector('.alert-danger').textContent).toContain('500');
+    expect(page.querySelector('.alert-danger')!.textContent).toContain('500');
 
     await click('Clear Error');
     expect(page.querySelector('.alert-danger')).toBeNull();

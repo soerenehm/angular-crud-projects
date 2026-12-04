@@ -24,7 +24,7 @@ npm run lint               # ng lint: TS and HTML templates
 
 ## Architecture
 
-**Standalone components, no NgModules.** `src/main.ts` bootstraps `AppComponent` and holds all app-wide providers (router, HTTP client, interceptor). Routes are in `src/app/app.routes.ts`. Components list their own template dependencies in `imports`, use `inject()` instead of constructor injection, and use `@if`/`@for` templates. `AuthInterceptor` is still class-based, so `provideHttpClient` needs `withInterceptorsFromDi()`. TypeScript `strict` and Angular `strictTemplates` are explicitly off.
+**Standalone components, no NgModules.** `src/main.ts` bootstraps `AppComponent` and holds all app-wide providers (router, HTTP client, interceptor). Routes are in `src/app/app.routes.ts`. Components list their own template dependencies in `imports`, use `inject()` instead of constructor injection, and use `@if`/`@for` templates. `AuthInterceptor` is still class-based, so `provideHttpClient` needs `withInterceptorsFromDi()`. TypeScript `strict` is on, and so is Angular `strictTemplates` (the default in v22).
 
 **Zoneless and OnPush.** There is no zone.js. The view only updates when a signal read in the template changes, or after a template event, so anything that changes asynchronously and is shown must be a signal, updated immutably. The component specs catch violations.
 
@@ -32,11 +32,11 @@ npm run lint               # ng lint: TS and HTML templates
 
 **Jest has two entry points.** `npm test` uses `jest.config.ts` directly. `ng test` merges that file into its own config and initializes the test environment itself, which is why `setup-jest.ts` checks before doing so.
 
-**Backend.** `db.json` defines the json-server resources `projects` and `users`. It is bind-mounted into the container. Services hardcode `http://localhost/...` (port 80); the `environment` files hold no API URL, and `angular.json` has no `fileReplacements`, so `environment.prod.ts` is never used.
+**Backend.** `db.json` defines the json-server resources `projects` and `users`. It is bind-mounted into the container. Services hardcode `http://localhost/...` (port 80); there are no environment files.
 
 **State lives in signals in the services.** `ProjectService` and `AuthService` expose read-only signals (`projects`, `isAuthenticated`, `errorMessage`); components reference them directly. Methods that call the API return nothing: they subscribe internally and update the signals. Because `errorMessage` outlives a component, each page calls `clearError()` when it is created.
 
-**Editing projects.** `ProjectListComponent` passes `selectedProject` to its child `ProjectEditComponent`; the service applies responses by id, because the list may have changed in the meantime. The edit form is always rendered but hidden. It is driven by the two-way bound `editMode` (`EditMode` enum, a `model()`) and populated in `ngOnChanges`. The enum value is also the submit button's label.
+**Editing projects.** `ProjectListComponent` passes `selectedProject` to its child `ProjectEditComponent`; the service applies responses by id, because the list may have changed in the meantime. The edit form is a typed, non-nullable reactive form without the id: `NewProject` (id `null`) is sent for new projects, and the id of `selectedProject` is added on update. It is always rendered but hidden. It is driven by the two-way bound `editMode` (`EditMode` enum, a `model()`) and populated in `ngOnChanges`. The enum value is also the submit button's label.
 
 **Auth is a client-side fake.** `AuthService` looks users up by email, compares base64-encoded passwords in the browser, and stores the user with a random UUID token in `localStorage`. It restores that session when the app starts and discards unusable entries. It also handles the navigation after sign-in and logout. `AuthGuard` reads `isAuthenticated`; `AuthInterceptor` sends the stored token as the `auth` header.
 

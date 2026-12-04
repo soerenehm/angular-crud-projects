@@ -1,17 +1,7 @@
 {
-  "reporters": [
-    {
-      "name": "jasmine-spec-reporter#SpecReporter",
-      "options": {
-        "displayStacktrace": "all"
-      }
-    }
-  ],
-  "spec_dir": "spec",
-  "spec_files": ["**/*[sS]pec.ts"],
   "compileOnSave": false,
   "compilerOptions": {
-    "strict": false,
+    "strict": true,
     "importHelpers": true,
     "outDir": "./dist/out-tsc",
     "esModuleInterop": true,
