@@ -33,23 +33,23 @@ describe('HeaderComponent', () => {
   }
 
   it('should offer the sign-in page when signed out', () => {
-    expect(entries()).toEqual(['Home', 'Authentifizierung']);
+    expect(entries()).toEqual(['Startseite', 'Authentifizierung']);
   });
 
   it('should show projects and logout after sign in', async () => {
     await signIn();
 
-    expect(entries()).toEqual(['Home', 'Projekte', 'Logout']);
+    expect(entries()).toEqual(['Startseite', 'Projekte', 'Abmelden']);
   });
 
   it('should return to the signed-out state on logout', async () => {
     await signIn();
 
     const items = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('li'));
-    items.find((item) => item.textContent.trim() === 'Logout')!.click();
+    items.find((item) => item.textContent.trim() === 'Abmelden')!.click();
     await fixture.whenStable();
 
-    expect(entries()).toEqual(['Home', 'Authentifizierung']);
+    expect(entries()).toEqual(['Startseite', 'Authentifizierung']);
     expect(navigateByUrl).toHaveBeenCalledWith('auth');
   });
 });

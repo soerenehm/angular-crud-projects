@@ -3,14 +3,14 @@
     <img alt="angular-logo" src="assets/img/angular-logo.png" style="width: 50px;">
   </a>
   <ul class="navbar-nav">
-    <li class="nav-item" routerLinkActive="active"><a class="nav-link" routerLink="/">Home</a></li>
+    <li class="nav-item" routerLinkActive="active"><a class="nav-link" routerLink="/">Startseite</a></li>
     @if (isAuthenticated()) {
       <li class="nav-item" routerLinkActive="active">
         <a class="nav-link" routerLink="/project-list">Projekte</a>
       </li>
     }
   </ul>
-  <ul class="navbar-nav ml-auto">
+  <ul class="navbar-nav ms-auto">
     @if (!isAuthenticated()) {
       <li class="nav-item" routerLinkActive="active">
         <a class="nav-link" routerLink="/auth">Authentifizierung</a>
@@ -18,7 +18,7 @@
     }
     @if (isAuthenticated()) {
       <li class="nav-link" (click)="onLogout()" (keydown)="onLogout()">
-        <a>Logout</a>
+        <a>Abmelden</a>
       </li>
     }
   </ul>
