@@ -33,7 +33,7 @@ describe('HeaderComponent', () => {
   }
 
   it('should offer the sign-in page when signed out', () => {
-    expect(entries()).toEqual(['Startseite', 'Authentifizierung']);
+    expect(entries()).toEqual(['Startseite', 'Anmelden']);
   });
 
   it('should show projects and logout after sign in', async () => {
@@ -49,7 +49,7 @@ describe('HeaderComponent', () => {
     items.find((item) => item.textContent.trim() === 'Abmelden')!.click();
     await fixture.whenStable();
 
-    expect(entries()).toEqual(['Startseite', 'Authentifizierung']);
+    expect(entries()).toEqual(['Startseite', 'Anmelden']);
     expect(navigateByUrl).toHaveBeenCalledWith('auth');
   });
 });

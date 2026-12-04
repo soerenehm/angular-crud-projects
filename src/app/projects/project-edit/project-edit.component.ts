@@ -23,7 +23,7 @@ export class ProjectEditComponent implements OnChanges {
   });
   selectedProject = input<Project | null>(null);
   editMode = model<EditMode>(EditMode.Undefined);
-  submitLabel = computed(() => this.editMode() === EditMode.Add ? 'Hinzufügen' : 'Speichern');
+  submitLabel = computed(() => this.editMode() === EditMode.Add ? 'Anlegen' : 'Speichern');
   customers = this.projectService.customers;
 
   ngOnChanges() {

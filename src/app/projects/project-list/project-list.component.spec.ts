@@ -69,7 +69,7 @@ describe('ProjectListComponent', () => {
     expect(page.querySelector<HTMLButtonElement>('button[type=submit]')!.disabled).toBe(true);
 
     await enter({task: 'Task 3', operations: 'Operations', customer: 'Telekommunikation', duration: '3 Monate', technis: 'Angular'});
-    await click('Hinzufügen');
+    await click('Anlegen');
     const request = http.expectOne({method: 'POST', url});
     expect(request.request.body).toEqual({...project(3), id: null});
     await respond(fixture, request, project(3));
