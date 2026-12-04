@@ -63,6 +63,14 @@ describe('AuthService', () => {
     expectSignedIn();
   });
 
+  it('should encode special characters in the email address', () => {
+    service.signIn('a+b&c@example.com', 'secret');
+
+    const request = http.expectOne((candidate) => candidate.method === 'GET');
+    expect(new URL(request.request.urlWithParams).searchParams.get('email')).toBe('a+b&c@example.com');
+    request.flush([]);
+  });
+
   it('should reject a wrong password', () => {
     service.signIn(email, 'wrong');
     answerLookup({...storedUser});

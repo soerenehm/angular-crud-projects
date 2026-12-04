@@ -80,8 +80,8 @@ export class AuthService {
   }
 
   getUser(email: string): Observable<User[]> {
-    const url = 'http://localhost/users' + '?email=' + email;
-    return this.httpClient.get<User[]>(url, this.httpOptions);
+    const url = 'http://localhost/users';
+    return this.httpClient.get<User[]>(url, {...this.httpOptions, params: {email}});
   }
 
   handleError(err: any): void {
