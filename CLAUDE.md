@@ -36,14 +36,14 @@ npm run lint               # ng lint: TS and HTML templates
 
 **State lives in signals in the services.** `ProjectService` and `AuthService` expose read-only signals (`projects`, `isAuthenticated`, `errorMessage`); components reference them directly. Methods that call the API return nothing: they subscribe internally and update the signals. Because `errorMessage` outlives a component, each page calls `clearError()` when it is created.
 
-**Editing projects.** `ProjectListComponent` passes `selectedProject` to its child `ProjectEditComponent`; the service applies responses by id, because the list may have changed in the meantime. The edit form is a typed, non-nullable reactive form without the id: `NewProject` (id `null`) is sent for new projects, and the id of `selectedProject` is added on update. It is always rendered but hidden. It is driven by the two-way bound `editMode` (`EditMode` enum, a `model()`) and populated in `ngOnChanges`. The enum value is also the submit button's label.
+**Editing projects.** `ProjectListComponent` passes `selectedProject` to its child `ProjectEditComponent`; the service applies responses by id, because the list may have changed in the meantime. The edit form is a typed, non-nullable reactive form without the id: `NewProject` (id `null`) is sent for new projects, and the id of `selectedProject` is added on update. It is always rendered but hidden. It is driven by the two-way bound `editMode` (`EditMode` enum, a `model()`) and populated in `ngOnChanges`.
 
 **Auth is a client-side fake.** `AuthService` looks users up by email, compares base64-encoded passwords in the browser, and stores the user with a random UUID token in `localStorage`. It restores that session when the app starts and discards unusable entries. It also handles the navigation after sign-in and logout. `AuthGuard` reads `isAuthenticated`; `authInterceptor` sends the stored token as the `auth` header.
 
 ## Conventions
 
-- UI labels are mostly German (e.g. "Aufgabenstellung", "Tätigkeiten"), though buttons are still English; code identifiers are English.
-- Error messages shown to the user are German. Failed requests go through `httpErrorMessage()` in `src/app/shared/http-error-message.ts`.
+- Labels, buttons and error messages shown to the user are German; code identifiers are English.
+- Failed requests go through `httpErrorMessage()` in `src/app/shared/http-error-message.ts`.
 - Styling uses Bootstrap 5 classes.
 - The available customers are hardcoded in `ProjectService`, not served by the API.
 - `project-list.component.spec.ts` also covers the embedded edit form.

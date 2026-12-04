@@ -18,23 +18,23 @@
           <td>{{ project.duration }}</td>
           <td>{{ project.technics }}</td>
           <td>
-            <button class="btn btn-info" type="button" (click)="onEdit(project)">Edit</button>
+            <button class="btn btn-info" type="button" (click)="onEdit(project)">Bearbeiten</button>
           </td>
           <td>
-            <button class="btn btn-danger" type="button" (click)="onDelete(project)">Delete</button>
+            <button class="btn btn-danger" type="button" (click)="onDelete(project)">Löschen</button>
           </td>
         </tr>
       </tbody>
     }
   </table>
   <div class="text-right">
-    <button class="btn btn-primary" type="button" (click)="onNew()">New</button>
+    <button class="btn btn-primary" type="button" (click)="onNew()">Neu</button>
   </div>
   <hr>
     @if (errorMessage()) {
       <div class="alert alert-danger">
         <p>{{errorMessage()}}</p>
-        <button class="btn btn-danger" type="button" (click)="onClearErrorMessage()">Clear Error</button>
+        <button class="btn btn-danger" type="button" (click)="onClearErrorMessage()">Schließen</button>
       </div>
     }
   </div>

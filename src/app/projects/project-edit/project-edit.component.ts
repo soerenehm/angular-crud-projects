@@ -1,4 +1,4 @@
-import { Component, OnChanges, inject, input, model } from '@angular/core';
+import { Component, OnChanges, computed, inject, input, model } from '@angular/core';
 import { NonNullableFormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 
 import {ProjectService} from '../../shared/project.service';
@@ -23,6 +23,7 @@ export class ProjectEditComponent implements OnChanges {
   });
   selectedProject = input<Project | null>(null);
   editMode = model<EditMode>(EditMode.Undefined);
+  submitLabel = computed(() => this.editMode() === EditMode.Add ? 'Hinzufügen' : 'Speichern');
   customers = this.projectService.customers;
 
   ngOnChanges() {

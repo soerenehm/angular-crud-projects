@@ -64,12 +64,12 @@ describe('ProjectListComponent', () => {
   });
 
   it('should add a project', async () => {
-    await click('New');
+    await click('Neu');
     expect(formVisible()).toBe(true);
     expect(page.querySelector<HTMLButtonElement>('button[type=submit]')!.disabled).toBe(true);
 
     await enter({task: 'Task 3', operations: 'Operations', customer: 'Telekommunikation', duration: '3 Monate', technis: 'Angular'});
-    await click('Add');
+    await click('Hinzufügen');
     const request = http.expectOne({method: 'POST', url});
     expect(request.request.body).toEqual({...project(3), id: null});
     await respond(fixture, request, project(3));
@@ -79,15 +79,15 @@ describe('ProjectListComponent', () => {
   });
 
   it('should fill the form with the selected project and update it', async () => {
-    await clickInRow(0, 'Edit');
+    await clickInRow(0, 'Bearbeiten');
     expect(field('task').value).toBe('Task 1');
 
-    await clickInRow(1, 'Edit');
+    await clickInRow(1, 'Bearbeiten');
     expect(field('task').value).toBe('Task 2');
     expect(field('customer').value).toBe('Telekommunikation');
 
     await enter({task: 'Changed'});
-    await click('Update');
+    await click('Speichern');
     const request = http.expectOne({method: 'PUT', url: url + '/2'});
     expect(request.request.body).toEqual(project(2, 'Changed'));
     await respond(fixture, request, project(2, 'Changed'));
@@ -97,27 +97,27 @@ describe('ProjectListComponent', () => {
   });
 
   it('should discard changes on cancel', async () => {
-    await clickInRow(0, 'Edit');
+    await clickInRow(0, 'Bearbeiten');
     await enter({task: 'Changed'});
-    await click('Cancel');
+    await click('Abbrechen');
 
     expect(formVisible()).toBe(false);
     expect(tasks()).toEqual(['Task 1', 'Task 2']);
 
-    await clickInRow(0, 'Edit');
+    await clickInRow(0, 'Bearbeiten');
     expect(field('task').value).toBe('Task 1');
   });
 
   it('should start with an empty form after editing', async () => {
-    await clickInRow(0, 'Edit');
-    await click('New');
+    await clickInRow(0, 'Bearbeiten');
+    await click('Neu');
 
     expect(field('task').value).toBe('');
   });
 
   it('should delete a project and close the form', async () => {
-    await clickInRow(0, 'Edit');
-    await clickInRow(0, 'Delete');
+    await clickInRow(0, 'Bearbeiten');
+    await clickInRow(0, 'Löschen');
     await respond(fixture, http.expectOne({method: 'DELETE', url: url + '/1'}), {});
 
     expect(tasks()).toEqual(['Task 2']);
@@ -125,13 +125,13 @@ describe('ProjectListComponent', () => {
   });
 
   it('should show a server error that can be cleared', async () => {
-    await clickInRow(0, 'Delete');
+    await clickInRow(0, 'Löschen');
     await respond(fixture, http.expectOne({method: 'DELETE', url: url + '/1'}), null, {status: 500, statusText: 'Server Error'});
 
     expect(tasks()).toEqual(['Task 1', 'Task 2']);
     expect(page.querySelector('.alert-danger')!.textContent).toContain('500');
 
-    await click('Clear Error');
+    await click('Schließen');
     expect(page.querySelector('.alert-danger')).toBeNull();
   });
 });

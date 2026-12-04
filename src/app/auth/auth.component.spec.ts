@@ -54,28 +54,32 @@ describe('AuthComponent', () => {
   const user = {id: 1, email: 'user@example.com', password: btoa('secret')};
 
   it('should only enable the buttons when both fields are filled', async () => {
-    expect(button('Sign in').disabled).toBe(true);
-    expect(button('Sign up').disabled).toBe(true);
+    expect(button('Anmelden').disabled).toBe(true);
+    expect(button('Registrieren').disabled).toBe(true);
 
     enter('email', 'user@example.com');
     await fixture.whenStable();
-    expect(button('Sign in').disabled).toBe(true);
+    expect(button('Anmelden').disabled).toBe(true);
 
     enter('password', 'secret');
     await fixture.whenStable();
-    expect(button('Sign in').disabled).toBe(false);
-    expect(button('Sign up').disabled).toBe(false);
+    expect(button('Anmelden').disabled).toBe(false);
+    expect(button('Registrieren').disabled).toBe(false);
+  });
+
+  it('should hide the password while typing', () => {
+    expect(page.querySelector<HTMLInputElement>('#password')!.type).toBe('password');
   });
 
   it('should open the project list after sign in', async () => {
-    await submit('Sign in');
+    await submit('Anmelden');
     await answerLookup(user);
 
     expect(navigateByUrl).toHaveBeenCalledWith('project-list');
   });
 
   it('should open the project list after sign up', async () => {
-    await submit('Sign up');
+    await submit('Registrieren');
     await answerLookup();
     await respond(fixture, http.expectOne({method: 'POST', url: 'http://localhost/users'}), user);
 
@@ -83,13 +87,13 @@ describe('AuthComponent', () => {
   });
 
   it('should show an error message that can be closed', async () => {
-    await submit('Sign in', 'wrong');
+    await submit('Anmelden', 'wrong');
     await answerLookup(user);
 
     expect(page.querySelector('.alert-danger')!.textContent).toContain('Das Passwort ist falsch.');
     expect(navigateByUrl).not.toHaveBeenCalled();
 
-    button('Close').click();
+    button('Schließen').click();
     await fixture.whenStable();
     expect(page.querySelector('.alert-danger')).toBeNull();
   });
