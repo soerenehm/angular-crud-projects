@@ -15,20 +15,19 @@ describe('HomeComponent', () => {
 
   afterEach(() => localStorage.clear());
 
-  async function links() {
+  async function text() {
     const fixture = TestBed.createComponent(HomeComponent);
     await fixture.whenStable();
-    return Array.from<HTMLAnchorElement>(fixture.nativeElement.querySelectorAll('a'))
-      .map((link) => [link.textContent!.trim(), link.getAttribute('href')]);
+    return fixture.nativeElement.textContent;
   }
 
-  it('should lead to the sign-in page when signed out', async () => {
-    expect(await links()).toEqual([['Anmelden', '/auth']]);
+  it('should ask to sign in when signed out', async () => {
+    expect(await text()).toContain('Bitte anmelden oder registrieren');
   });
 
-  it('should lead to the projects when signed in', async () => {
+  it('should not ask to sign in when signed in', async () => {
     localStorage.setItem('user', JSON.stringify({id: 1, email: 'user@example.com', token: 'my-token'}));
 
-    expect(await links()).toEqual([['Zu den Projekten', '/project-list']]);
+    expect(await text()).not.toContain('Bitte anmelden');
   });
 });

@@ -13,7 +13,7 @@ describe('HeaderComponent', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])]
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([{path: 'auth', children: []}, {path: '', children: []}])]
     });
     navigateByUrl = jest.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     fixture = TestBed.createComponent(HeaderComponent);
@@ -23,7 +23,7 @@ describe('HeaderComponent', () => {
   afterEach(() => localStorage.clear());
 
   function entries() {
-    return Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('li')).map((item) => item.textContent.trim());
+    return Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('li:not(.d-none)')).map((item) => item.textContent.trim());
   }
 
   async function signIn() {
@@ -33,6 +33,19 @@ describe('HeaderComponent', () => {
   }
 
   it('should offer the sign-in page when signed out', () => {
+    expect(entries()).toEqual(['Startseite', 'Anmelden']);
+  });
+
+  it('should hide the link to the sign-in page on that page', async () => {
+    navigateByUrl.mockRestore();
+    const router = TestBed.inject(Router);
+
+    await router.navigateByUrl('/auth');
+    await fixture.whenStable();
+    expect(entries()).toEqual(['Startseite']);
+
+    await router.navigateByUrl('/');
+    await fixture.whenStable();
     expect(entries()).toEqual(['Startseite', 'Anmelden']);
   });
 

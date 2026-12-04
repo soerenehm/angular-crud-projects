@@ -13,7 +13,7 @@
     </ul>
     <ul class="navbar-nav ms-auto">
       @if (!isAuthenticated()) {
-        <li class="nav-item" routerLinkActive="active">
+        <li class="nav-item" routerLinkActive="d-none">
           <a class="nav-link" routerLink="/auth">Anmelden</a>
         </li>
       }
