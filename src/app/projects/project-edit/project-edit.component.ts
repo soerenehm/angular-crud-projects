@@ -70,7 +70,7 @@ export class ProjectEditComponent implements OnInit, OnChanges {
   onSubmit() {
     const newProject = this.projectForm.value;
     if (this.editMode === EditMode.Update) {
-      this.projectService.updateProject(this.selectedIndex, newProject);
+      this.projectService.updateProject(newProject);
     } else {
       this.projectService.addProject(newProject);
     }

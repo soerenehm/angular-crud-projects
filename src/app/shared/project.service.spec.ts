@@ -59,7 +59,7 @@ describe('ProjectService', () => {
   it('should replace the updated project', () => {
     load(project(1), project(2));
 
-    service.updateProject(1, project(2, 'Changed'));
+    service.updateProject(project(2, 'Changed'));
     const request = http.expectOne({method: 'PUT', url: url + '/2'});
     expect(request.request.body).toEqual(project(2, 'Changed'));
     request.flush(project(2, 'Changed'));
@@ -76,10 +76,32 @@ describe('ProjectService', () => {
     expect(emitted).toEqual([[project(2)]]);
   });
 
+  it('should remove the right projects when a second delete starts before the first response', () => {
+    load(project(1), project(2), project(3));
+
+    service.deleteProject(0);
+    service.deleteProject(1);
+    http.expectOne({method: 'DELETE', url: url + '/1'}).flush({});
+    http.expectOne({method: 'DELETE', url: url + '/2'}).flush({});
+
+    expect(emitted.at(-1)).toEqual([project(3)]);
+  });
+
+  it('should update the right project when the list changes before the response', () => {
+    load(project(1), project(2), project(3));
+
+    service.deleteProject(0);
+    service.updateProject(project(2, 'Changed'));
+    http.expectOne({method: 'DELETE', url: url + '/1'}).flush({});
+    http.expectOne({method: 'PUT', url: url + '/2'}).flush(project(2, 'Changed'));
+
+    expect(emitted.at(-1)).toEqual([project(2, 'Changed'), project(3)]);
+  });
+
   it.each([
     ['loading', 'GET', () => service.getProjects()],
     ['adding', 'POST', () => service.addProject(project(3))],
-    ['updating', 'PUT', () => service.updateProject(0, project(1, 'Changed'))],
+    ['updating', 'PUT', () => service.updateProject(project(1, 'Changed'))],
     ['deleting', 'DELETE', () => service.deleteProject(0)]
   ])('should report an error and keep the projects when %s fails', (_, method, action) => {
     load(project(1));

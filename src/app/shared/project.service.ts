@@ -43,11 +43,12 @@ export class ProjectService {
   }
 
   deleteProject(index: number): void {
-    const url = 'http://localhost/projects/' + this.projects[index]['id'];
+    const id = this.projects[index].id;
+    const url = 'http://localhost/projects/' + id;
 
     this.httpClient.delete<object>(url, this.httpOptions).subscribe({
       next: () => {
-        this.projects.splice(index, 1);
+        this.projects = this.projects.filter((project) => project.id !== id);
         this.projectsChanged.next(this.projects.slice());
       },
       error: (err) => {
@@ -56,12 +57,12 @@ export class ProjectService {
     });
   }
 
-  updateProject(index: number, project: Project): void {
+  updateProject(project: Project): void {
     const url = 'http://localhost/projects/' + project.id;
 
     this.httpClient.put<Project>(url, project, this.httpOptions).subscribe({
       next: (responseData: Project) => {
-        this.projects[index] = responseData;
+        this.projects = this.projects.map((current) => current.id === project.id ? responseData : current);
         this.projectsChanged.next(this.projects.slice());
       },
       error: (err) => {
