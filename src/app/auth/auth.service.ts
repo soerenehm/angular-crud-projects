@@ -4,7 +4,6 @@ import {Router} from '@angular/router';
 import {BehaviorSubject, Observable, Subject} from 'rxjs';
 import {map} from 'rxjs/operators';
 
-import {v4 as uuid} from 'uuid';
 import {User} from './user.model';
 
 @Injectable({providedIn: 'root'})
@@ -18,7 +17,7 @@ export class AuthService {
   };
 
   static storeUser(user: User) {
-    const userData = {...user, token: uuid()}; // Fake token generation
+    const userData = {...user, token: crypto.randomUUID()}; // Fake token generation
     localStorage.setItem('user', JSON.stringify(userData));
   }
 
