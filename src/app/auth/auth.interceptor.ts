@@ -1,22 +1,9 @@
-import {Injectable} from '@angular/core';
-import {HttpEvent, HttpHandler, HttpInterceptor, HttpRequest} from '@angular/common/http';
-import {Observable} from 'rxjs';
+import {HttpInterceptorFn} from '@angular/common/http';
 
-@Injectable()
-export class AuthInterceptor implements HttpInterceptor {
-
-  constructor() {
+export const authInterceptor: HttpInterceptorFn = (request, next) => {
+  const userData = JSON.parse(localStorage.getItem('user') ?? 'null');
+  if (!userData) {
+    return next(request);
   }
-
-  intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
-    const userData = JSON.parse(localStorage.getItem('user') ?? 'null');
-    if (userData) {
-      const clonedRequest = request.clone({
-        headers: request.headers.set('auth', userData.token)
-      });
-      return next.handle(clonedRequest);
-    } else {
-      return next.handle(request);
-    }
-  }
-}
+  return next(request.clone({headers: request.headers.set('auth', userData.token)}));
+};

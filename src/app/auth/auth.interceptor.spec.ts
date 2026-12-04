@@ -1,19 +1,18 @@
 import {TestBed} from '@angular/core/testing';
-import {HTTP_INTERCEPTORS, HttpClient, provideHttpClient, withInterceptorsFromDi} from '@angular/common/http';
+import {HttpClient, provideHttpClient, withInterceptors} from '@angular/common/http';
 import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
 
-import {AuthInterceptor} from './auth.interceptor';
+import {authInterceptor} from './auth.interceptor';
 
-describe('AuthInterceptor', () => {
+describe('authInterceptor', () => {
   let http: HttpTestingController;
 
   beforeEach(() => {
     localStorage.clear();
     TestBed.configureTestingModule({
       providers: [
-        provideHttpClient(withInterceptorsFromDi()),
-        provideHttpClientTesting(),
-        {provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true}
+        provideHttpClient(withInterceptors([authInterceptor])),
+        provideHttpClientTesting()
       ]
     });
     http = TestBed.inject(HttpTestingController);
