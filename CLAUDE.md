@@ -26,7 +26,9 @@ npm run lint               # ng lint: TS and HTML templates
 
 **Standalone components, no NgModules.** `src/main.ts` bootstraps `AppComponent` and holds all app-wide providers (router, HTTP client, interceptor, zone change detection). Routes are in `src/app/app.routes.ts`. Components list their own template dependencies in `imports`, use `inject()` instead of constructor injection, and use `@if`/`@for` templates. `AuthInterceptor` is still class-based, so `provideHttpClient` needs `withInterceptorsFromDi()`. TypeScript `strict` and Angular `strictTemplates` are explicitly off.
 
-**Zone-based change detection.** Components assign plain fields inside subscriptions, so they depend on `provideZoneChangeDetection()` in `src/main.ts` and `ChangeDetectionStrategy.Eager` on every component. Angular 22 defaults to zoneless and OnPush, so new components written in this style need `Eager` too. The tests barely cover this; check UI updates in the browser.
+**Zone-based change detection.** Components assign plain fields inside subscriptions, so they depend on `provideZoneChangeDetection()` in `src/main.ts` and `ChangeDetectionStrategy.Eager` on every component. Angular 22 defaults to zoneless and OnPush, so new components written in this style need `Eager` too. The component specs catch violations.
+
+**Component specs check the rendered page.** They use the real services with only HTTP mocked, `autoDetectChanges()` and `whenStable()`, and no manual `detectChanges()`. Answer requests with `respond()` from `src/testing/respond.ts`: a bare `flush()` runs outside the Angular zone, so the view would not update.
 
 **Jest has two entry points.** `npm test` uses `jest.config.ts` directly. `ng test` merges that file into its own config and initializes the test environment itself, which is why `setup-jest.ts` checks before doing so.
 
@@ -47,4 +49,4 @@ The session is not restored from `localStorage` on reload, although the intercep
 - UI labels are mostly German (e.g. "Aufgabenstellung", "Tätigkeiten"); code identifiers are English.
 - Styling uses Bootstrap 5 classes.
 - The available customers are hardcoded in `ProjectService`, not served by the API.
-- `project-list.component.spec.ts` actually tests `ProjectEditComponent`; `ProjectListComponent` has no tests.
+- `project-list.component.spec.ts` also covers the embedded edit form.
