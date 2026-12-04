@@ -1,8 +1,7 @@
-import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
-import {Subscription} from 'rxjs';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { RouterLinkActive, RouterLink } from '@angular/router';
 
 import {AuthService} from '../../auth/auth.service';
-import { RouterLinkActive, RouterLink } from '@angular/router';
 
 @Component({
     selector: 'app-header',
@@ -11,24 +10,12 @@ import { RouterLinkActive, RouterLink } from '@angular/router';
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [RouterLinkActive, RouterLink]
 })
-export class HeaderComponent implements OnInit, OnDestroy {
+export class HeaderComponent {
   private authService = inject(AuthService);
 
-  isAuthenticated = false;
-  userSubscription: Subscription;
-
-  ngOnInit() {
-    this.userSubscription = this.authService.userChanged.subscribe((user) => {
-      this.isAuthenticated = user !== null;
-    });
-  }
+  isAuthenticated = this.authService.isAuthenticated;
 
   onLogout() {
     this.authService.logout();
   }
-
-  ngOnDestroy(): void {
-    this.userSubscription.unsubscribe();
-  }
-
 }

@@ -1,91 +1,59 @@
-import { Injectable, inject } from '@angular/core';
-import {HttpClient, HttpHeaders} from '@angular/common/http';
-import {Subject} from 'rxjs';
+import { Injectable, inject, signal } from '@angular/core';
+import {HttpClient, HttpErrorResponse, HttpHeaders} from '@angular/common/http';
 
 import {Project} from './project.model';
 
+const url = 'http://localhost/projects';
 
 @Injectable({providedIn: 'root'})
 export class ProjectService {
   private httpClient = inject(HttpClient);
 
-  private customers = ['Online-Versandhandel', 'Partnervermittlung', 'Telekommunikation'];
-  private projects: Project[] = [];
+  private projectsState = signal<Project[]>([]);
+  private errorState = signal<string>(null);
 
-  projectsChanged = new Subject<Project[]>();
-  errorOccurred = new Subject<any>();
+  readonly customers = ['Online-Versandhandel', 'Partnervermittlung', 'Telekommunikation'];
+  readonly projects = this.projectsState.asReadonly();
+  readonly errorMessage = this.errorState.asReadonly();
 
-  httpOptions = {
+  private httpOptions = {
     headers: new HttpHeaders({'Content-Type': 'application/json'})
   };
 
-  getCustomers(): string[] {
-    return this.customers.slice();
-  }
-
-  getProjects(): Project[] {
-    const url = 'http://localhost/projects';
-
+  loadProjects(): void {
     this.httpClient.get<Project[]>(url, this.httpOptions).subscribe({
-      next: (responseData: Project[]) => {
-        this.projects = responseData;
-        this.projectsChanged.next(this.projects.slice());
-      },
-      error: (err: any) => {
-        this.handleError(err);
-      }
+      next: (projects) => this.projectsState.set(projects),
+      error: (err) => this.handleError(err)
     });
-    return this.projects.slice();
   }
 
-  getProject(index: number): Project {
-    return this.projects[index];
-  }
-
-  deleteProject(index: number): void {
-    const id = this.projects[index].id;
-    const url = 'http://localhost/projects/' + id;
-
-    this.httpClient.delete<object>(url, this.httpOptions).subscribe({
-      next: () => {
-        this.projects = this.projects.filter((project) => project.id !== id);
-        this.projectsChanged.next(this.projects.slice());
-      },
-      error: (err) => {
-        this.handleError(err);
-      }
+  deleteProject(id: number): void {
+    this.httpClient.delete<object>(url + '/' + id, this.httpOptions).subscribe({
+      next: () => this.projectsState.update((projects) => projects.filter((project) => project.id !== id)),
+      error: (err) => this.handleError(err)
     });
   }
 
   updateProject(project: Project): void {
-    const url = 'http://localhost/projects/' + project.id;
-
-    this.httpClient.put<Project>(url, project, this.httpOptions).subscribe({
-      next: (responseData: Project) => {
-        this.projects = this.projects.map((current) => current.id === project.id ? responseData : current);
-        this.projectsChanged.next(this.projects.slice());
-      },
-      error: (err) => {
-        this.handleError(err);
-      }
+    this.httpClient.put<Project>(url + '/' + project.id, project, this.httpOptions).subscribe({
+      next: (updated) => this.projectsState.update(
+        (projects) => projects.map((current) => current.id === project.id ? updated : current)),
+      error: (err) => this.handleError(err)
     });
   }
 
   addProject(project: Project): void {
-    const url = 'http://localhost/projects';
-
     this.httpClient.post<Project>(url, project, this.httpOptions).subscribe({
-      next: (responseData: Project) => {
-        this.projects.push(responseData);
-        this.projectsChanged.next(this.projects.slice());
-      },
-      error: (err) => {
-        this.handleError(err);
-      }
+      next: (added) => this.projectsState.update((projects) => [...projects, added]),
+      error: (err) => this.handleError(err)
     });
   }
 
-  handleError(err: any): void {
-    this.errorOccurred.next(err.message);
+  clearError(): void {
+    this.errorState.set(null);
+  }
+
+  private handleError(err: HttpErrorResponse): void {
+    this.errorState.set(err.message);
   }
 }

@@ -59,7 +59,7 @@
         </div>
       </div>
       <div class="row">
-        <button class="btn btn-success m-1" [disabled]="!projectForm.valid" type="submit">{{ editMode }}</button>
+        <button class="btn btn-success m-1" [disabled]="!projectForm.valid" type="submit">{{ editMode() }}</button>
         <button class="btn btn-secondary m-1" type="button" (click)="onCancel()">Cancel</button>
       </div>
     </form>

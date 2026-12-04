@@ -1,5 +1,4 @@
-import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
-import {Subscription} from 'rxjs';
+import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 
 import {ProjectService} from '../../shared/project.service';
 import {Project} from '../../shared/project.model';
@@ -13,42 +12,34 @@ import { ProjectEditComponent } from '../project-edit/project-edit.component';
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ProjectEditComponent]
 })
-export class ProjectListComponent implements OnInit, OnDestroy {
+export class ProjectListComponent {
   private projectService = inject(ProjectService);
 
-  projects: Project[];
-  editMode: EditMode = EditMode.Undefined;
-  projectsSubscription: Subscription;
-  errorSubscription: Subscription;
-  selectedIndex: number;
-  errorMessage: string = null;
+  projects = this.projectService.projects;
+  errorMessage = this.projectService.errorMessage;
+  editMode = signal(EditMode.Undefined);
+  selectedProject = signal<Project>(null);
 
-  ngOnInit() {
-    this.projects = this.projectService.getProjects();
-    this.projectsSubscription = this.projectService.projectsChanged.subscribe((projects: Project[]) => this.projects = projects);
-    this.errorSubscription = this.projectService.errorOccurred.subscribe((err: any) => this.errorMessage = err);
+  constructor() {
+    this.projectService.clearError();
+    this.projectService.loadProjects();
   }
 
-  onEdit(index: number) {
-    this.editMode = EditMode.Update;
-    this.selectedIndex = index;
+  onEdit(project: Project) {
+    this.editMode.set(EditMode.Update);
+    this.selectedProject.set(project);
   }
 
-  onDelete(index: number) {
-    this.projectService.deleteProject(index);
-    this.editMode = EditMode.Undefined;
+  onDelete(project: Project) {
+    this.projectService.deleteProject(project.id);
+    this.editMode.set(EditMode.Undefined);
   }
 
   onNew() {
-    this.editMode = EditMode.Add;
+    this.editMode.set(EditMode.Add);
   }
 
   onClearErrorMessage() {
-    this.errorMessage = null;
-  }
-
-  ngOnDestroy() {
-    this.projectsSubscription.unsubscribe();
-    this.errorSubscription.unsubscribe();
+    this.projectService.clearError();
   }
 }

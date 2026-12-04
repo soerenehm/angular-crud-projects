@@ -14,9 +14,6 @@ describe('AuthService', () => {
   let service: AuthService;
   let http: HttpTestingController;
   let navigateByUrl: jest.Mock;
-  let users: User[];
-  let errors: string[];
-  let authorized: boolean;
 
   beforeEach(() => {
     localStorage.clear();
@@ -26,11 +23,6 @@ describe('AuthService', () => {
     });
     service = TestBed.inject(AuthService);
     http = TestBed.inject(HttpTestingController);
-    users = [];
-    errors = [];
-    service.userChanged.subscribe((user) => users.push(user));
-    service.errorOccurred.subscribe((message) => errors.push(message));
-    service.isAuthorized().subscribe((value) => authorized = value);
   });
 
   afterEach(() => {
@@ -43,16 +35,16 @@ describe('AuthService', () => {
   }
 
   function expectSignedIn() {
-    expect(users).toEqual([storedUser]);
-    expect(errors).toEqual([]);
-    expect(authorized).toBe(true);
+    expect(service.isAuthenticated()).toBe(true);
+    expect(service.errorMessage()).toBeNull();
+    expect(navigateByUrl).toHaveBeenCalledWith('project-list');
     expect(JSON.parse(localStorage.getItem('user'))).toEqual({...storedUser, token: expect.stringMatching(/^[0-9a-f-]{36}$/)});
   }
 
   function expectRejected(message: string) {
-    expect(users).toEqual([]);
-    expect(errors).toEqual([expect.stringContaining(message)]);
-    expect(authorized).toBe(false);
+    expect(service.isAuthenticated()).toBe(false);
+    expect(service.errorMessage()).toContain(message);
+    expect(navigateByUrl).not.toHaveBeenCalled();
     expect(localStorage.getItem('user')).toBeNull();
   }
 
@@ -126,9 +118,38 @@ describe('AuthService', () => {
 
     service.logout();
 
-    expect(users).toEqual([storedUser, null]);
-    expect(authorized).toBe(false);
+    expect(service.isAuthenticated()).toBe(false);
     expect(localStorage.getItem('user')).toBeNull();
     expect(navigateByUrl).toHaveBeenCalledWith('auth');
+  });
+
+  describe('after a page reload', () => {
+    function reload(): AuthService {
+      return TestBed.runInInjectionContext(() => new AuthService());
+    }
+
+    it('should restore the signed-in user and keep the token', () => {
+      service.signIn(email, 'secret');
+      answerLookup({...storedUser});
+      const stored = localStorage.getItem('user');
+
+      expect(reload().isAuthenticated()).toBe(true);
+      expect(localStorage.getItem('user')).toBe(stored);
+    });
+
+    it('should stay signed out after logout', () => {
+      service.signIn(email, 'secret');
+      answerLookup({...storedUser});
+      service.logout();
+
+      expect(reload().isAuthenticated()).toBe(false);
+    });
+
+    it.each(['not json', '{}', 'null', '{"email":"user@example.com"}'])('should discard the unusable entry %s', (entry) => {
+      localStorage.setItem('user', entry);
+
+      expect(reload().isAuthenticated()).toBe(false);
+      expect(localStorage.getItem('user')).toBeNull();
+    });
   });
 });

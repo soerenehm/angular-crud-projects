@@ -9,7 +9,7 @@
         <th>Technologien</th>
       </tr>
     </thead>
-    @for (project of projects; track project; let i = $index) {
+    @for (project of projects(); track project.id) {
       <tbody>
         <tr>
           <td>{{ project.task }}</td>
@@ -18,10 +18,10 @@
           <td>{{ project.duration }}</td>
           <td>{{ project.technics }}</td>
           <td>
-            <button class="btn btn-info" type="button" (click)="onEdit(i)">Edit</button>
+            <button class="btn btn-info" type="button" (click)="onEdit(project)">Edit</button>
           </td>
           <td>
-            <button class="btn btn-danger" type="button" (click)="onDelete(i)">Delete</button>
+            <button class="btn btn-danger" type="button" (click)="onDelete(project)">Delete</button>
           </td>
         </tr>
       </tbody>
@@ -31,14 +31,14 @@
     <button class="btn btn-primary" type="button" (click)="onNew()">New</button>
   </div>
   <hr>
-    @if (errorMessage) {
+    @if (errorMessage()) {
       <div class="alert alert-danger">
-        <p>{{errorMessage}}</p>
+        <p>{{errorMessage()}}</p>
         <button class="btn btn-danger" type="button" (click)="onClearErrorMessage()">Clear Error</button>
       </div>
     }
   </div>
-  <app-project-edit [(editMode)]="editMode" [selectedIndex]="selectedIndex"></app-project-edit>
+  <app-project-edit [(editMode)]="editMode" [selectedProject]="selectedProject()"></app-project-edit>
 
 
 

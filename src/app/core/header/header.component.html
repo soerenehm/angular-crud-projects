@@ -4,19 +4,19 @@
   </a>
   <ul class="navbar-nav">
     <li class="nav-item" routerLinkActive="active"><a class="nav-link" routerLink="/">Home</a></li>
-    @if (isAuthenticated) {
+    @if (isAuthenticated()) {
       <li class="nav-item" routerLinkActive="active">
         <a class="nav-link" routerLink="/project-list">Projekte</a>
       </li>
     }
   </ul>
   <ul class="navbar-nav ml-auto">
-    @if (!isAuthenticated) {
+    @if (!isAuthenticated()) {
       <li class="nav-item" routerLinkActive="active">
         <a class="nav-link" routerLink="/auth">Authentifizierung</a>
       </li>
     }
-    @if (isAuthenticated) {
+    @if (isAuthenticated()) {
       <li class="nav-link" (click)="onLogout()" (keydown)="onLogout()">
         <a>Logout</a>
       </li>

@@ -1,9 +1,11 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnChanges, ChangeDetectionStrategy, inject, input, model } from '@angular/core';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 
 import {ProjectService} from '../../shared/project.service';
 import {EditMode} from '../../shared/editmode.model';
 import {Project} from '../../shared/project.model';
+
+const emptyProject: Project = {id: null, task: '', operations: '', customer: '', duration: '', technics: ''};
 
 @Component({
     selector: 'app-project-edit',
@@ -12,7 +14,7 @@ import {Project} from '../../shared/project.model';
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ReactiveFormsModule]
 })
-export class ProjectEditComponent implements OnInit, OnChanges {
+export class ProjectEditComponent implements OnChanges {
   private projectService = inject(ProjectService);
 
   projectForm: FormGroup = new FormGroup({
@@ -23,53 +25,26 @@ export class ProjectEditComponent implements OnInit, OnChanges {
     'duration': new FormControl(null, Validators.required),
     'technics': new FormControl(null, Validators.required),
   });
-  @Input() selectedIndex: number;
-  @Input() editMode;
-  @Output() editModeChange = new EventEmitter<string>();
-  customers: string[];
-
-  static initForm(projectForm: FormGroup, project: Project): void {
-    projectForm.setValue({
-      'id': project.id,
-      'task': project.task,
-      'operations': project.operations,
-      'customer': project.customer,
-      'duration': project.duration,
-      'technics': project.technics
-    });
-  }
-
-  ngOnInit() {
-    this.customers = this.projectService.getCustomers();
-  }
+  selectedProject = input<Project>(null);
+  editMode = model(EditMode.Undefined);
+  customers = this.projectService.customers;
 
   ngOnChanges() {
-    if (this.editMode === EditMode.Update) {
-      const selectedProject = this.projectService.getProject(this.selectedIndex);
-      this.projectForm.setValue({
-        'id': selectedProject.id,
-        'task': selectedProject.task,
-        'operations': selectedProject.operations,
-        'customer': selectedProject.customer,
-        'duration': selectedProject.duration,
-        'technics': selectedProject.technics
-      });
-    } else {
-      if (this.editMode === EditMode.Add) {
-        ProjectEditComponent.initForm(
-          this.projectForm, {id: null, task: '', operations: '', customer: '', duration: '', technics: ''});
-      }
+    if (this.editMode() === EditMode.Update) {
+      this.initForm(this.selectedProject());
+    } else if (this.editMode() === EditMode.Add) {
+      this.initForm(emptyProject);
     }
   }
 
   onCancel() {
     this.projectForm.reset();
-    this.editModeChange.emit(EditMode.Undefined);
+    this.editMode.set(EditMode.Undefined);
   }
 
   onSubmit() {
     const newProject = this.projectForm.value;
-    if (this.editMode === EditMode.Update) {
+    if (this.editMode() === EditMode.Update) {
       this.projectService.updateProject(newProject);
     } else {
       this.projectService.addProject(newProject);
@@ -78,6 +53,10 @@ export class ProjectEditComponent implements OnInit, OnChanges {
   }
 
   isEditModeDefined() {
-    return (this.editMode !== EditMode.Undefined);
+    return (this.editMode() !== EditMode.Undefined);
+  }
+
+  private initForm({id, task, operations, customer, duration, technics}: Project): void {
+    this.projectForm.setValue({id, task, operations, customer, duration, technics});
   }
 }

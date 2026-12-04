@@ -1,7 +1,5 @@
-import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import {Router} from '@angular/router';
-import {Subscription} from 'rxjs';
 
 import {User} from './user.model';
 import {AuthService} from './auth.service';
@@ -13,30 +11,18 @@ import {AuthService} from './auth.service';
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ReactiveFormsModule]
 })
-export class AuthComponent implements OnInit, OnDestroy {
+export class AuthComponent {
   private authService = inject(AuthService);
-  private router = inject(Router);
 
   authForm: FormGroup = new FormGroup({
     'email': new FormControl(null, Validators.required),
     'password': new FormControl(null, Validators.required)
   });
   isSignInMode = true;
-  errorMessage: string = null;
-  errorSubscription: Subscription;
-  userSubscription: Subscription;
+  errorMessage = this.authService.errorMessage;
 
-  ngOnInit(): void {
-    this.userSubscription = this.authService.userChanged.subscribe((user) => {
-      if (user) {
-        void this.router.navigateByUrl('project-list');
-      } else {
-        void this.router.navigateByUrl('');
-      }
-    });
-    this.errorSubscription = this.authService.errorOccurred.subscribe((err: any) => {
-      this.errorMessage = err;
-    });
+  constructor() {
+    this.authService.clearError();
   }
 
   onSubmit() {
@@ -58,11 +44,6 @@ export class AuthComponent implements OnInit, OnDestroy {
   }
 
   onClearErrorMessage() {
-    this.errorMessage = null;
-  }
-
-  ngOnDestroy(): void {
-    this.userSubscription.unsubscribe();
-    this.errorSubscription.unsubscribe();
+    this.authService.clearError();
   }
 }
