@@ -19,6 +19,7 @@ npm run lint               # ng lint: TS and HTML templates
 
 - Angular 22 needs Node 22.22.3+, 24.15.0+ or 26+, and TypeScript 6.0.
 - `npm run lint` passes without findings; keep it that way.
+- Tests run with Jest directly; there is no `ng test` target.
 - `start.sh` needs Docker, a free port 80 and a global `ng`. It reuses an existing `json-server` container, so after changing the `Dockerfile` or moving the project folder run `docker rm json-server` first. `Ctrl-C` stops the container but does not remove it.
 
 ## Architecture
@@ -29,7 +30,7 @@ npm run lint               # ng lint: TS and HTML templates
 
 **Component specs check the rendered page.** They use the real services with only HTTP mocked, and wait with `whenStable()` instead of calling `detectChanges()`, which would hide missing updates. Answer requests with `respond()` from `src/testing/respond.ts`.
 
-**Backend.** `db.json` defines the json-server resources `projects` and `users`. It is bind-mounted into the container as a single file, and json-server's writes do not reach it: changes live in memory and are lost when the container stops, so `db.json` stays unchanged. Services hardcode `http://localhost/...` (port 80); there are no environment files.
+**Backend.** `db.json` defines the json-server resources `projects` and `users`. It is bind-mounted into the container as a single file. json-server saves by renaming a temporary file over it, which fails silently on a mount point: changes live in memory and are lost when the container stops, so `db.json` stays unchanged. json-server is pinned to 0.17.4, the last stable version. Raising it to 1.x is not enough on its own: ids become strings, and the failing write is no longer ignored. Services hardcode `http://localhost/...` (port 80); there are no environment files.
 
 **State lives in signals in the services.** `ProjectService` and `AuthService` expose read-only signals (`projects`, `isAuthenticated`, `errorMessage`); components reference them directly. Methods that call the API return nothing: they subscribe internally and update the signals. Because `errorMessage` outlives a component, each page calls `clearError()` when it is created.
 
@@ -41,6 +42,8 @@ npm run lint               # ng lint: TS and HTML templates
 
 - Labels, buttons and error messages shown to the user are German; code identifiers are English.
 - Failed requests go through `httpErrorMessage()` in `src/app/shared/http-error-message.ts`.
-- Styling uses Bootstrap 5 classes.
+- Styling uses Bootstrap 5 classes. Header and page content share the `container` width.
+- Each page shows at most one "Anmelden": the header link is hidden on `/auth` (`routerLinkActive="d-none"`), and the home page has no buttons of its own.
+- In forms the main action comes first, then "Abbrechen", aligned with the input fields.
 - The available customers are hardcoded in `ProjectService`, not served by the API.
 - `project-list.component.spec.ts` also covers the embedded edit form.
