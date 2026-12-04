@@ -1,4 +1,4 @@
-import {Injectable} from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import {HttpClient, HttpHeaders} from '@angular/common/http';
 import {Subject} from 'rxjs';
 
@@ -7,6 +7,7 @@ import {Project} from './project.model';
 
 @Injectable({providedIn: 'root'})
 export class ProjectService {
+  private httpClient = inject(HttpClient);
 
   private customers = ['Online-Versandhandel', 'Partnervermittlung', 'Telekommunikation'];
   private projects: Project[] = [];
@@ -17,9 +18,6 @@ export class ProjectService {
   httpOptions = {
     headers: new HttpHeaders({'Content-Type': 'application/json'})
   };
-
-  constructor(private httpClient: HttpClient) {
-  }
 
   getCustomers(): string[] {
     return this.customers.slice();

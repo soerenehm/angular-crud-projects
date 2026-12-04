@@ -1,6 +1,7 @@
 import {ComponentFixture, TestBed, waitForAsync} from '@angular/core/testing';
 
 import {HttpClientModule} from '@angular/common/http';
+import {provideRouter} from '@angular/router';
 import {AuthService} from '../../auth/auth.service';
 
 import {HeaderComponent} from './header.component';
@@ -11,9 +12,8 @@ describe('HeaderComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [HeaderComponent],
-      imports: [HttpClientModule],
-      providers: [AuthService]
+      imports: [HeaderComponent, HttpClientModule],
+      providers: [AuthService, provideRouter([])]
     });
   }));
 

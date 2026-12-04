@@ -1,4 +1,4 @@
-import {Injectable} from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import {HttpClient, HttpHeaders} from '@angular/common/http';
 import {Router} from '@angular/router';
 import {BehaviorSubject, Observable, Subject} from 'rxjs';
@@ -8,6 +8,9 @@ import {User} from './user.model';
 
 @Injectable({providedIn: 'root'})
 export class AuthService {
+  private httpClient = inject(HttpClient);
+  private router = inject(Router);
+
   userChanged = new Subject<User>();
   userChangedLast = new BehaviorSubject<User>(null);
   errorOccurred = new Subject<any>();
@@ -19,9 +22,6 @@ export class AuthService {
   static storeUser(user: User) {
     const userData = {...user, token: crypto.randomUUID()}; // Fake token generation
     localStorage.setItem('user', JSON.stringify(userData));
-  }
-
-  constructor(private httpClient: HttpClient, private router: Router) {
   }
 
   signUp(email: string, password: string) {

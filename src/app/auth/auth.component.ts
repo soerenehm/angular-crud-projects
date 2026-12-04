@@ -1,5 +1,5 @@
-import {Component, OnDestroy, OnInit, ChangeDetectionStrategy} from '@angular/core';
-import {FormControl, FormGroup, Validators} from '@angular/forms';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import {Router} from '@angular/router';
 import {Subscription} from 'rxjs';
 
@@ -11,9 +11,12 @@ import {AuthService} from './auth.service';
     templateUrl: './auth.component.html',
     styleUrls: ['./auth.component.css'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [ReactiveFormsModule]
 })
 export class AuthComponent implements OnInit, OnDestroy {
+  private authService = inject(AuthService);
+  private router = inject(Router);
+
   authForm: FormGroup = new FormGroup({
     'email': new FormControl(null, Validators.required),
     'password': new FormControl(null, Validators.required)
@@ -22,10 +25,6 @@ export class AuthComponent implements OnInit, OnDestroy {
   errorMessage: string = null;
   errorSubscription: Subscription;
   userSubscription: Subscription;
-
-
-  constructor(private authService: AuthService, private router: Router) {
-  }
 
   ngOnInit(): void {
     this.userSubscription = this.authService.userChanged.subscribe((user) => {

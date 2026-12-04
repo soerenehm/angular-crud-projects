@@ -1,5 +1,5 @@
-import {Component, EventEmitter, Input, OnChanges, OnInit, Output, ChangeDetectionStrategy} from '@angular/core';
-import {FormControl, FormGroup, Validators} from '@angular/forms';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, ChangeDetectionStrategy, inject } from '@angular/core';
+import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 
 import {ProjectService} from '../../shared/project.service';
 import {EditMode} from '../../shared/editmode.model';
@@ -10,9 +10,11 @@ import {Project} from '../../shared/project.model';
     templateUrl: './project-edit.component.html',
     styleUrls: ['./project-edit.component.css'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [ReactiveFormsModule]
 })
 export class ProjectEditComponent implements OnInit, OnChanges {
+  private projectService = inject(ProjectService);
+
   projectForm: FormGroup = new FormGroup({
     'id': new FormControl(null),
     'task': new FormControl(null, Validators.required),
@@ -35,9 +37,6 @@ export class ProjectEditComponent implements OnInit, OnChanges {
       'duration': project.duration,
       'technics': project.technics
     });
-  }
-
-  constructor(private projectService: ProjectService) {
   }
 
   ngOnInit() {

@@ -19,12 +19,12 @@ npm run lint               # ng lint: TS and HTML templates
 ```
 
 - Angular 22 needs Node 22.22.3+, 24.15.0+ or 26+, and TypeScript 6.0.
-- `ng lint` already reports 14 existing errors, all `prefer-standalone` and `prefer-inject`, because the app is still NgModule-based. Check that a change adds no other kinds of errors.
+- `npm run lint` passes without findings; keep it that way. `prefer-on-push-component-change-detection` is switched off on purpose (see change detection below).
 - `start.sh` needs Docker, a free port 80 and a global `ng`. It reuses an existing `json-server` container, so after changing the `Dockerfile` run `docker rm json-server` first.
 
 ## Architecture
 
-**NgModule-based, not standalone.** All components are declared in `src/app/app.module.ts` with `standalone: false`, use constructor injection, and use `@if`/`@for` templates. New components must be declared there too. Routes are in `app-routing.module.ts`. TypeScript `strict` and Angular `strictTemplates` are explicitly off.
+**Standalone components, no NgModules.** `src/main.ts` bootstraps `AppComponent` and holds all app-wide providers (router, HTTP client, interceptor, zone change detection). Routes are in `src/app/app.routes.ts`. Components list their own template dependencies in `imports`, use `inject()` instead of constructor injection, and use `@if`/`@for` templates. `AuthInterceptor` is still class-based, so `provideHttpClient` needs `withInterceptorsFromDi()`. TypeScript `strict` and Angular `strictTemplates` are explicitly off.
 
 **Zone-based change detection.** Components assign plain fields inside subscriptions, so they depend on `provideZoneChangeDetection()` in `src/main.ts` and `ChangeDetectionStrategy.Eager` on every component. Angular 22 defaults to zoneless and OnPush, so new components written in this style need `Eager` too. The tests barely cover this; check UI updates in the browser.
 

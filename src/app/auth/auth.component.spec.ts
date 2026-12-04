@@ -1,7 +1,6 @@
 import {ComponentFixture, TestBed, waitForAsync} from '@angular/core/testing';
 
 import {HttpClientModule} from '@angular/common/http';
-import {ReactiveFormsModule} from '@angular/forms';
 
 import {AuthService} from './auth.service';
 import {AuthComponent} from './auth.component';
@@ -12,8 +11,7 @@ describe('AuthComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [AuthComponent],
-      imports: [HttpClientModule, ReactiveFormsModule],
+      imports: [AuthComponent, HttpClientModule],
       providers: [AuthService]
     });
   }));
