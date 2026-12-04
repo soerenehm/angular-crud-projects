@@ -58,9 +58,11 @@
             class="form-control">
         </div>
       </div>
-      <div>
-        <button class="btn btn-success m-1" [disabled]="!projectForm.valid" type="submit">{{ submitLabel() }}</button>
-        <button class="btn btn-secondary m-1" type="button" (click)="onCancel()">Abbrechen</button>
+      <div class="row">
+        <div class="col offset-2">
+          <button class="btn btn-success me-2" [disabled]="!projectForm.valid" type="submit">{{ submitLabel() }}</button>
+          <button class="btn btn-secondary" type="button" (click)="onCancel()">Abbrechen</button>
+        </div>
       </div>
     </form>
   </div>
