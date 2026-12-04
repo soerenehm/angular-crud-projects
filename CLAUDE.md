@@ -19,30 +19,26 @@ npm run lint               # ng lint: TS and HTML templates
 ```
 
 - Angular 22 needs Node 22.22.3+, 24.15.0+ or 26+, and TypeScript 6.0.
-- `npm run lint` passes without findings; keep it that way. `prefer-on-push-component-change-detection` is switched off on purpose (see change detection below).
+- `npm run lint` passes without findings; keep it that way.
 - `start.sh` needs Docker, a free port 80 and a global `ng`. It reuses an existing `json-server` container, so after changing the `Dockerfile` run `docker rm json-server` first.
 
 ## Architecture
 
-**Standalone components, no NgModules.** `src/main.ts` bootstraps `AppComponent` and holds all app-wide providers (router, HTTP client, interceptor, zone change detection). Routes are in `src/app/app.routes.ts`. Components list their own template dependencies in `imports`, use `inject()` instead of constructor injection, and use `@if`/`@for` templates. `AuthInterceptor` is still class-based, so `provideHttpClient` needs `withInterceptorsFromDi()`. TypeScript `strict` and Angular `strictTemplates` are explicitly off.
+**Standalone components, no NgModules.** `src/main.ts` bootstraps `AppComponent` and holds all app-wide providers (router, HTTP client, interceptor). Routes are in `src/app/app.routes.ts`. Components list their own template dependencies in `imports`, use `inject()` instead of constructor injection, and use `@if`/`@for` templates. `AuthInterceptor` is still class-based, so `provideHttpClient` needs `withInterceptorsFromDi()`. TypeScript `strict` and Angular `strictTemplates` are explicitly off.
 
-**Zone-based change detection.** Components assign plain fields inside subscriptions, so they depend on `provideZoneChangeDetection()` in `src/main.ts` and `ChangeDetectionStrategy.Eager` on every component. Angular 22 defaults to zoneless and OnPush, so new components written in this style need `Eager` too. The component specs catch violations.
+**Zoneless and OnPush.** There is no zone.js. The view only updates when a signal read in the template changes, or after a template event, so anything that changes asynchronously and is shown must be a signal, updated immutably. The component specs catch violations.
 
-**Component specs check the rendered page.** They use the real services with only HTTP mocked, `autoDetectChanges()` and `whenStable()`, and no manual `detectChanges()`. Answer requests with `respond()` from `src/testing/respond.ts`: a bare `flush()` runs outside the Angular zone, so the view would not update.
+**Component specs check the rendered page.** They use the real services with only HTTP mocked, and wait with `whenStable()` instead of calling `detectChanges()`, which would hide missing updates. Answer requests with `respond()` from `src/testing/respond.ts`.
 
 **Jest has two entry points.** `npm test` uses `jest.config.ts` directly. `ng test` merges that file into its own config and initializes the test environment itself, which is why `setup-jest.ts` checks before doing so.
 
 **Backend.** `db.json` defines the json-server resources `projects` and `users`. It is bind-mounted into the container. Services hardcode `http://localhost/...` (port 80); the `environment` files hold no API URL, and `angular.json` has no `fileReplacements`, so `environment.prod.ts` is never used.
 
-**State flows through services with RxJS Subjects.** Service methods that call the API generally return nothing useful to subscribe to. They subscribe internally, then emit on `projectsChanged` / `userChanged`, or on `errorOccurred` (a message string). Components subscribe in `ngOnInit` and unsubscribe in `ngOnDestroy`. `ProjectService.getProjects()` returns the current cache synchronously and triggers a fetch whose result arrives via `projectsChanged`.
+**State lives in signals in the services.** `ProjectService` and `AuthService` expose read-only signals (`projects`, `isAuthenticated`, `errorMessage`); components reference them directly. Methods that call the API return nothing: they subscribe internally and update the signals. Because `errorMessage` outlives a component, each page calls `clearError()` when it is created.
 
-**Projects are selected by array index, changed by id.** `ProjectListComponent` passes `selectedIndex` to its child `ProjectEditComponent`, and `ProjectService` maps the index to its cached array, so list order must match the service cache. Responses are applied by id, because the list may have changed in the meantime. The edit form is always rendered but hidden. It is driven by the two-way bound `editMode` (`EditMode` enum) and populated in `ngOnChanges`. The enum value is also the submit button's label.
+**Editing projects.** `ProjectListComponent` passes `selectedProject` to its child `ProjectEditComponent`; the service applies responses by id, because the list may have changed in the meantime. The edit form is always rendered but hidden. It is driven by the two-way bound `editMode` (`EditMode` enum, a `model()`) and populated in `ngOnChanges`. The enum value is also the submit button's label.
 
-**Auth is a client-side fake.** `AuthService` looks users up by email, compares base64-encoded passwords in the browser, and stores the user with a random UUID token in `localStorage`. `AuthInterceptor` sends that token as the `auth` header. There are two user streams:
-- `userChanged` (Subject) drives the header and the redirects in `AuthComponent`.
-- `userChangedLast` (BehaviorSubject) is what `AuthGuard` reads. Emit on both whenever the user changes.
-
-The session is not restored from `localStorage` on reload, although the interceptor keeps sending the stored token.
+**Auth is a client-side fake.** `AuthService` looks users up by email, compares base64-encoded passwords in the browser, and stores the user with a random UUID token in `localStorage`. It restores that session when the app starts and discards unusable entries. It also handles the navigation after sign-in and logout. `AuthGuard` reads `isAuthenticated`; `AuthInterceptor` sends the stored token as the `auth` header.
 
 ## Conventions
 

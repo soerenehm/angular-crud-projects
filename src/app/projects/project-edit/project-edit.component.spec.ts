@@ -1,4 +1,4 @@
-import {ComponentFixture, TestBed, waitForAsync} from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {HttpClientModule} from '@angular/common/http';
 
 import {ProjectEditComponent} from './project-edit.component';
@@ -9,12 +9,12 @@ describe('ProjectEditComponent', () => {
   let component: ProjectEditComponent;
   let fixture: ComponentFixture<ProjectEditComponent>;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [ProjectEditComponent, HttpClientModule],
       providers: [ProjectService]
     });
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ProjectEditComponent);

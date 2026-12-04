@@ -17,7 +17,6 @@ describe('HeaderComponent', () => {
     });
     navigateByUrl = jest.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     fixture = TestBed.createComponent(HeaderComponent);
-    fixture.autoDetectChanges();
     await fixture.whenStable();
   });
 

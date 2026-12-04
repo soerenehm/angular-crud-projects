@@ -21,7 +21,6 @@ describe('AuthComponent', () => {
     navigateByUrl = jest.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     fixture = TestBed.createComponent(AuthComponent);
     page = fixture.nativeElement;
-    fixture.autoDetectChanges();
     await fixture.whenStable();
   });
 

@@ -23,7 +23,6 @@ describe('ProjectListComponent', () => {
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(ProjectListComponent);
     page = fixture.nativeElement;
-    fixture.autoDetectChanges();
     await respond(fixture, http.expectOne({method: 'GET', url}), [project(1), project(2)]);
   });
 
