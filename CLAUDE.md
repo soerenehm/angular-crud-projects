@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Angular 20 CRUD application for administering IT projects, backed by a json-server mock REST API.
+Angular 22 CRUD application for administering IT projects, backed by a json-server mock REST API.
 
 ## Commands
 
@@ -14,16 +14,21 @@ npm run build              # production build into dist/
 npm test                   # all Jest tests (coverage is always collected, see jest.config.ts)
 npx jest src/app/auth/auth.component.spec.ts    # single test file
 npx jest -t 'should create'                     # tests by name
-npx ng lint                # lint TS and HTML templates
+npx ng test                # same tests through the Angular builder
+npm run lint               # ng lint: TS and HTML templates
 ```
 
-- Use `npx ng lint`, not `npm run lint`: the npm script calls ESLint 9 directly, which fails because the repo only has a legacy `.eslintrc.json`.
-- `ng lint` already reports existing errors, mostly `prefer-standalone` and `prefer-inject`, because the app is still NgModule-based. Check that a change adds no other kinds of errors.
+- Angular 22 needs Node 22.22.3+, 24.15.0+ or 26+, and TypeScript 6.0.
+- `ng lint` already reports 14 existing errors, all `prefer-standalone` and `prefer-inject`, because the app is still NgModule-based. Check that a change adds no other kinds of errors.
 - `start.sh` needs Docker, a free port 80 and a global `ng`. It reuses an existing `json-server` container, so after changing the `Dockerfile` run `docker rm json-server` first.
 
 ## Architecture
 
-**NgModule-based, not standalone.** All components are declared in `src/app/app.module.ts` with `standalone: false`, use constructor injection, and use `*ngIf`/`*ngFor` templates. New components must be declared there too. Routes are in `app-routing.module.ts`. TypeScript strict mode is off.
+**NgModule-based, not standalone.** All components are declared in `src/app/app.module.ts` with `standalone: false`, use constructor injection, and use `@if`/`@for` templates. New components must be declared there too. Routes are in `app-routing.module.ts`. TypeScript `strict` and Angular `strictTemplates` are explicitly off.
+
+**Zone-based change detection.** Components assign plain fields inside subscriptions, so they depend on `provideZoneChangeDetection()` in `src/main.ts` and `ChangeDetectionStrategy.Eager` on every component. Angular 22 defaults to zoneless and OnPush, so new components written in this style need `Eager` too. The tests barely cover this; check UI updates in the browser.
+
+**Jest has two entry points.** `npm test` uses `jest.config.ts` directly. `ng test` merges that file into its own config and initializes the test environment itself, which is why `setup-jest.ts` checks before doing so.
 
 **Backend.** `db.json` defines the json-server resources `projects` and `users`. It is bind-mounted into the container. Services hardcode `http://localhost/...` (port 80); the `environment` files hold no API URL, and `angular.json` has no `fileReplacements`, so `environment.prod.ts` is never used.
 

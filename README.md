@@ -1,12 +1,12 @@
 # CRUD Application for Project Administration.
 
-Angular 20 Project to create, read, update and delete IT projects.
+Angular 22 Project to create, read, update and delete IT projects.
 
 Changes beside of given projects in db.json are only temporarily.
 
 ## 1. Project Installation
 
-Download and install [Node.js](https://nodejs.org/en/download/) including `npm` as package manager.
+Download and install [Node.js](https://nodejs.org/en/download/) (22.22.3+, 24.15.0+ or 26+) including `npm` as package manager.
 
 Run `npm install` inside project folder to install all dependencies.
 
