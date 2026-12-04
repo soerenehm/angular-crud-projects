@@ -75,6 +75,7 @@ export class AuthService {
 
   logout() {
     this.userChanged.next(null);
+    this.userChangedLast.next(null);
     localStorage.removeItem('user');
     void this.router.navigateByUrl('auth');
   }
