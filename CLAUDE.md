@@ -1,0 +1,45 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+Angular 20 CRUD application for administering IT projects, backed by a json-server mock REST API.
+
+## Commands
+
+```bash
+npm install
+./start.sh                 # builds/starts the json-server container on port 80, then runs `ng serve --open`
+npm start                  # Angular dev server only (no backend)
+npm run build              # production build into dist/
+npm test                   # all Jest tests (coverage is always collected, see jest.config.ts)
+npx jest src/app/auth/auth.component.spec.ts    # single test file
+npx jest -t 'should create'                     # tests by name
+npx ng lint                # lint TS and HTML templates
+```
+
+- Use `npx ng lint`, not `npm run lint`: the npm script calls ESLint 9 directly, which fails because the repo only has a legacy `.eslintrc.json`.
+- `ng lint` already reports existing errors, mostly `prefer-standalone` and `prefer-inject`, because the app is still NgModule-based. Check that a change adds no other kinds of errors.
+- `start.sh` needs Docker, a free port 80 and a global `ng`. It reuses an existing `json-server` container, so after changing the `Dockerfile` run `docker rm json-server` first.
+
+## Architecture
+
+**NgModule-based, not standalone.** All components are declared in `src/app/app.module.ts` with `standalone: false`, use constructor injection, and use `*ngIf`/`*ngFor` templates. New components must be declared there too. Routes are in `app-routing.module.ts`. TypeScript strict mode is off.
+
+**Backend.** `db.json` defines the json-server resources `projects` and `users`. It is bind-mounted into the container. Services hardcode `http://localhost/...` (port 80); the `environment` files hold no API URL, and `angular.json` has no `fileReplacements`, so `environment.prod.ts` is never used.
+
+**State flows through services with RxJS Subjects.** Service methods that call the API generally return nothing useful to subscribe to. They subscribe internally, then emit on `projectsChanged` / `userChanged`, or on `errorOccurred` (a message string). Components subscribe in `ngOnInit` and unsubscribe in `ngOnDestroy`. `ProjectService.getProjects()` returns the current cache synchronously and triggers a fetch whose result arrives via `projectsChanged`.
+
+**Projects are addressed by array index, not id.** `ProjectListComponent` passes `selectedIndex` to its child `ProjectEditComponent`, and `ProjectService` maps the index to its cached array, so list order must match the service cache. The edit form is always rendered but hidden. It is driven by the two-way bound `editMode` (`EditMode` enum) and populated in `ngOnChanges`. The enum value is also the submit button's label.
+
+**Auth is a client-side fake.** `AuthService` looks users up by email, compares base64-encoded passwords in the browser, and stores the user with a random UUID token in `localStorage`. `AuthInterceptor` sends that token as the `auth` header. There are two user streams:
+- `userChanged` (Subject) drives the header and the redirects in `AuthComponent`.
+- `userChangedLast` (BehaviorSubject) is what `AuthGuard` reads. Emit on both whenever the user changes.
+
+The session is not restored from `localStorage` on reload, although the interceptor keeps sending the stored token.
+
+## Conventions
+
+- UI labels are mostly German (e.g. "Aufgabenstellung", "Tätigkeiten"); code identifiers are English.
+- Styling uses Bootstrap 5 classes.
+- The available customers are hardcoded in `ProjectService`, not served by the API.
+- `project-list.component.spec.ts` actually tests `ProjectEditComponent`; `ProjectListComponent` has no tests.
