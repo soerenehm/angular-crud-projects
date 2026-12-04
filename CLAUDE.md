@@ -20,7 +20,7 @@ npm run lint               # ng lint: TS and HTML templates
 
 - Angular 22 needs Node 22.22.3+, 24.15.0+ or 26+, and TypeScript 6.0.
 - `npm run lint` passes without findings; keep it that way.
-- `start.sh` needs Docker, a free port 80 and a global `ng`. It reuses an existing `json-server` container, so after changing the `Dockerfile` run `docker rm json-server` first.
+- `start.sh` needs Docker, a free port 80 and a global `ng`. It reuses an existing `json-server` container, so after changing the `Dockerfile` or moving the project folder run `docker rm json-server` first. `Ctrl-C` stops the container but does not remove it.
 
 ## Architecture
 
@@ -32,7 +32,7 @@ npm run lint               # ng lint: TS and HTML templates
 
 **Jest has two entry points.** `npm test` uses `jest.config.ts` directly. `ng test` merges that file into its own config and initializes the test environment itself, which is why `setup-jest.ts` checks before doing so.
 
-**Backend.** `db.json` defines the json-server resources `projects` and `users`. It is bind-mounted into the container. Services hardcode `http://localhost/...` (port 80); there are no environment files.
+**Backend.** `db.json` defines the json-server resources `projects` and `users`. It is bind-mounted into the container as a single file, and json-server's writes do not reach it: changes live in memory and are lost when the container stops, so `db.json` stays unchanged. Services hardcode `http://localhost/...` (port 80); there are no environment files.
 
 **State lives in signals in the services.** `ProjectService` and `AuthService` expose read-only signals (`projects`, `isAuthenticated`, `errorMessage`); components reference them directly. Methods that call the API return nothing: they subscribe internally and update the signals. Because `errorMessage` outlives a component, each page calls `clearError()` when it is created.
 

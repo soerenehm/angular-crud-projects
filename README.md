@@ -2,7 +2,7 @@
 
 Angular 22 Project to create, read, update and delete IT projects.
 
-Changes beside of given projects in db.json are only temporarily.
+Changes made in the app, including registered users, are only temporary. They are lost when the docker container stops, and `db.json` stays unchanged.
 
 ## 1. Project Installation
 
@@ -20,4 +20,4 @@ Executing script `./start.sh` starts following:
 
 ## 3. Project Stop
 
-Type `ctrl-c` removes automatically docker container and stops angular project serving.
+Typing `ctrl-c` stops the Angular project and the docker container. The container is not removed, the next `./start.sh` reuses it. To have it created again, e.g. after moving the project folder, run `docker rm json-server`.
