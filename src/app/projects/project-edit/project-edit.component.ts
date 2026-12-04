@@ -1,4 +1,4 @@
-import { Component, OnChanges, ChangeDetectionStrategy, inject, input, model } from '@angular/core';
+import { Component, OnChanges, inject, input, model } from '@angular/core';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 
 import {ProjectService} from '../../shared/project.service';
@@ -11,7 +11,6 @@ const emptyProject: Project = {id: null, task: '', operations: '', customer: '',
     selector: 'app-project-edit',
     templateUrl: './project-edit.component.html',
     styleUrls: ['./project-edit.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ReactiveFormsModule]
 })
 export class ProjectEditComponent implements OnChanges {

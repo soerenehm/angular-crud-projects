@@ -34,7 +34,6 @@ module.exports = defineConfig([
         }
       ],
       '@angular-eslint/no-empty-lifecycle-method': 'off',
-      '@angular-eslint/prefer-on-push-component-change-detection': 'off',
       '@typescript-eslint/no-explicit-any': 'off'
     }
   },
