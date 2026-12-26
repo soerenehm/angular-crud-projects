@@ -1,4 +1,4 @@
-FROM node:latest
+FROM node:24
 
 RUN npm install -g json-server@0.17.4
 
