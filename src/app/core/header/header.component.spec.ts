@@ -58,8 +58,9 @@ describe('HeaderComponent', () => {
   it('should return to the signed-out state on logout', async () => {
     await signIn();
 
-    const items = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('li'));
-    items.find((item) => item.textContent.trim() === 'Abmelden')!.click();
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector('button');
+    expect(button.textContent.trim()).toBe('Abmelden');
+    button.click();
     await fixture.whenStable();
 
     expect(entries()).toEqual(['Startseite', 'Anmelden']);

@@ -18,8 +18,8 @@
         </li>
       }
       @if (isAuthenticated()) {
-        <li class="nav-link" (click)="onLogout()" (keydown)="onLogout()">
-          <a>Abmelden</a>
+        <li class="nav-item">
+          <button class="nav-link" type="button" (click)="onLogout()">Abmelden</button>
         </li>
       }
     </ul>
