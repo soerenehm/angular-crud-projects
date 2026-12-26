@@ -7,10 +7,12 @@
         <th>Kunde</th>
         <th>Zeitraum</th>
         <th>Technologien</th>
+        <th><span class="visually-hidden">Bearbeiten</span></th>
+        <th><span class="visually-hidden">Löschen</span></th>
       </tr>
     </thead>
-    @for (project of projects(); track project.id) {
-      <tbody>
+    <tbody>
+      @for (project of projects(); track project.id) {
         <tr>
           <td>{{ project.task }}</td>
           <td>{{ project.operations }}</td>
@@ -24,8 +26,8 @@
             <button class="btn btn-danger" type="button" (click)="onDelete(project)">Löschen</button>
           </td>
         </tr>
-      </tbody>
-    }
+      }
+    </tbody>
   </table>
   <div class="text-end">
     <button class="btn btn-primary" type="button" (click)="onNew()">Neu</button>
