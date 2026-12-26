@@ -145,6 +145,9 @@ const config: Config = {
   // A list of paths to snapshot serializer modules Jest should use for snapshot testing
   // snapshotSerializers: [],
 
+  // jest-preset-angular's environment uses the project's jsdom, not the older one bundled with jest-environment-jsdom
+  testEnvironment: 'jest-preset-angular/environments/jest-jsdom-env',
+
   // Options that will be passed to the testEnvironment
   // testEnvironmentOptions: {},
 

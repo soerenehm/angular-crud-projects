@@ -19,7 +19,7 @@ npm run lint               # ng lint: TS and HTML templates
 
 - Angular 22 needs Node 22.22.3+, 24.15.0+ or 26+, and TypeScript 6.0.
 - `npm run lint` passes without findings; keep it that way.
-- Tests run with Jest directly; there is no `ng test` target.
+- Tests run with Jest directly; there is no `ng test` target. The test environment is `jest-preset-angular`'s own (`testEnvironment` in `jest.config.ts`), which uses the project's `jsdom`; `jest-environment-jsdom` is not installed because it bundles an older `jsdom`.
 - `start.sh` needs Docker, a free port 80 and a global `ng`. It reuses an existing `json-server` container, so after changing the `Dockerfile` or moving the project folder run `docker rm json-server` first. `Ctrl-C` stops the container but does not remove it.
 
 ## Architecture
