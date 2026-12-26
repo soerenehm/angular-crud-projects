@@ -8,5 +8,6 @@ import {AuthGuard} from './auth/auth.guard';
 export const appRoutes: Routes = [
   {path: '', component: HomeComponent},
   {path: 'project-list', component: ProjectListComponent, canActivate: [AuthGuard]},
-  {path: 'auth', component: AuthComponent}
+  {path: 'auth', component: AuthComponent},
+  {path: '**', redirectTo: ''}
 ];
