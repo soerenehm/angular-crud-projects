@@ -52,7 +52,7 @@ describe('ProjectListComponent', () => {
   async function enter(values: Record<string, string>) {
     for (const [id, value] of Object.entries(values)) {
       field(id).value = value;
-      field(id).dispatchEvent(new Event(id === 'customer' ? 'change' : 'input'));
+      field(id).dispatchEvent(new Event('input'));
     }
     await fixture.whenStable();
   }
@@ -68,7 +68,7 @@ describe('ProjectListComponent', () => {
     expect(formVisible()).toBe(true);
     expect(page.querySelector<HTMLButtonElement>('button[type=submit]')!.disabled).toBe(true);
 
-    await enter({task: 'Task 3', operations: 'Operations', customer: 'Telekommunikation', duration: '3 Monate', technis: 'Angular'});
+    await enter({task: 'Task 3', operations: 'Operations', customer: 'Telekommunikation', duration: '3 Monate', technics: 'Angular'});
     await click('Anlegen');
     const request = http.expectOne({method: 'POST', url});
     expect(request.request.body).toEqual({...project(3), id: null});

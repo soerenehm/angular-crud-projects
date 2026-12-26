@@ -86,6 +86,15 @@ describe('AuthComponent', () => {
     expect(navigateByUrl).toHaveBeenCalledWith('project-list');
   });
 
+  it('should clear both fields after submitting', async () => {
+    await submit('Anmelden');
+    await answerLookup(user);
+
+    expect(page.querySelector<HTMLInputElement>('#email')!.value).toBe('');
+    expect(page.querySelector<HTMLInputElement>('#password')!.value).toBe('');
+    expect(button('Anmelden').disabled).toBe(true);
+  });
+
   it('should show an error message that can be closed', async () => {
     await submit('Anmelden', 'wrong');
     await answerLookup(user);

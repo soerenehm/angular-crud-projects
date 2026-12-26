@@ -1,6 +1,6 @@
 <div class="container" [hidden]="!isEditModeDefined()">
   <div class="mb-3">
-    <form [formGroup]="projectForm" (ngSubmit)="onSubmit()">
+    <form [formRoot]="projectForm">
       <div class="mb-3 row">
         <label for="task" class="col-2 col-form-label">Aufgabe</label>
         <div class="col">
@@ -8,7 +8,7 @@
             rows="3"
             type="text"
             id="task"
-            formControlName="task"
+            [formField]="projectForm.task"
             class="form-control">
           </textarea>
         </div>
@@ -20,7 +20,7 @@
             rows="3"
             type="text"
             id="operations"
-            formControlName="operations"
+            [formField]="projectForm.operations"
             class="form-control">
           </textarea>
         </div>
@@ -30,7 +30,7 @@
         <div class="col-3">
           <select
             id="customer"
-            formControlName="customer"
+            [formField]="projectForm.customer"
             class="form-control">
             @for (customer of customers; track customer) {
               <option [value]="customer">{{ customer }}</option>
@@ -44,23 +44,23 @@
           <input
             type="text"
             id="duration"
-            formControlName="duration"
+            [formField]="projectForm.duration"
             class="form-control">
         </div>
       </div>
       <div class="mb-3 row">
-        <label for="technis" class="col-2 col-form-label">Technologien</label>
+        <label for="technics" class="col-2 col-form-label">Technologien</label>
         <div class="col">
           <input
             type="text"
-            id="technis"
-            formControlName="technics"
+            id="technics"
+            [formField]="projectForm.technics"
             class="form-control">
         </div>
       </div>
       <div class="row">
         <div class="col offset-2">
-          <button class="btn btn-success me-2" [disabled]="!projectForm.valid" type="submit">{{ submitLabel() }}</button>
+          <button class="btn btn-success me-2" [disabled]="!projectForm().valid()" type="submit">{{ submitLabel() }}</button>
           <button class="btn btn-secondary" type="button" (click)="onCancel()">Abbrechen</button>
         </div>
       </div>

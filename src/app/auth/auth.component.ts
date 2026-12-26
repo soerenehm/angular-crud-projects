@@ -1,21 +1,23 @@
-import { Component, inject } from '@angular/core';
-import { NonNullableFormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
+import { Component, inject, signal } from '@angular/core';
+import { form, FormField, FormRoot, required } from '@angular/forms/signals';
 
 import {AuthService} from './auth.service';
+
+const emptyCredentials = {email: '', password: ''};
 
 @Component({
     selector: 'app-auth',
     templateUrl: './auth.component.html',
     styleUrls: ['./auth.component.css'],
-    imports: [ReactiveFormsModule]
+    imports: [FormField, FormRoot]
 })
 export class AuthComponent {
   private authService = inject(AuthService);
 
-  authForm = inject(NonNullableFormBuilder).group({
-    email: ['', Validators.required],
-    password: ['', Validators.required]
-  });
+  authForm = form(signal(emptyCredentials), (path) => {
+    required(path.email);
+    required(path.password);
+  }, {submission: {action: async () => this.onSubmit()}});
   isSignInMode = true;
   errorMessage = this.authService.errorMessage;
 
@@ -24,13 +26,13 @@ export class AuthComponent {
   }
 
   onSubmit() {
-    const {email, password} = this.authForm.getRawValue();
+    const {email, password} = this.authForm().value();
     if (this.isSignInMode) {
       this.authService.signIn(email, password);
     } else {
       this.authService.signUp(email, password);
     }
-    this.authForm.reset();
+    this.authForm().reset(emptyCredentials);
   }
 
   onSignUp() {

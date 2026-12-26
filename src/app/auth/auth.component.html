@@ -1,4 +1,4 @@
-<form [formGroup]="authForm" (ngSubmit)="onSubmit()">
+<form [formRoot]="authForm">
   <div class="col-md-3 offset-md-3">
     @if (errorMessage()) {
       <div class="alert alert-danger">
@@ -11,7 +11,7 @@
         <input
           type="text"
           id="email"
-          formControlName="email"
+          [formField]="authForm.email"
           class="form-control">
       </label>
     </div>
@@ -20,14 +20,14 @@
         <input
           type="password"
           id="password"
-          formControlName="password"
+          [formField]="authForm.password"
           class="form-control">
       </label>
     </div>
     <div>
-      <button class="btn btn-primary me-3" [disabled]="!authForm.valid" type="submit" (click)="onSignIn()">Anmelden
+      <button class="btn btn-primary me-3" [disabled]="!authForm().valid()" type="submit" (click)="onSignIn()">Anmelden
       </button>
-      <button class="btn btn-primary" [disabled]="!authForm.valid" type="submit" (click)="onSignUp()">Registrieren</button>
+      <button class="btn btn-primary" [disabled]="!authForm().valid()" type="submit" (click)="onSignUp()">Registrieren</button>
     </div>
   </div>
 </form>
