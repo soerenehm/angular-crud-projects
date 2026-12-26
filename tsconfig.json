@@ -16,5 +16,14 @@
       "node_modules/@types"
     ],
     "useDefineForClassFields": false
-  }
+  },
+  "files": [],
+  "references": [
+    {
+      "path": "./src/tsconfig.app.json"
+    },
+    {
+      "path": "./tsconfig.spec.json"
+    }
+  ]
 }
